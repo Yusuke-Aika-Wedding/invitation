@@ -131,7 +131,7 @@ function submitUnverifiedResponse_(params) {
     try {
       assertConfirmationEmailReady_(email);
       const subject = '【出欠回答受付】Yusuke & Aika Wedding';
-      const body = `${name} 様\n\nご回答を受け付けました\n新郎新婦が内容を確認いたします\n\n【挙式】${ceremony}\n【披露宴】${reception}\n【アレルギー】${allergy}\n【メッセージ】${message || 'なし'}\n\n受付番号：${id}\n\n招待状URL：\n${getInvitationUrl_()}\n\nYusuke & Aika`;
+      const body = `${name} 様\n\nご回答を受け付けました\n新郎新婦が内容を確認いたします\n\n【挙式】${ceremony}\n【披露宴】${reception}\n【アレルギー】${allergy}\n【メッセージ】${message || 'なし'}\n\n招待状URL：\n${getInvitationUrl_()}\n\nYusuke & Aika`;
       sendWeddingEmail_({ to: email, subject, body, htmlBody: buildHtmlMail_(subject, body, getInvitationUrl_()) });
       sheet.getRange(row, 8).setValue(new Date());
       sheet.getRange(row, 17).setValue('送信済み');
