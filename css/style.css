@@ -1634,6 +1634,7 @@ textarea::placeholder { white-space: pre-wrap; }
   .train-cars { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
 @media (min-width: 821px) {
+  .section:has(.train-guide) { overflow: clip; }
   .venue-layout:has(.train-guide) .map-card { align-self: start; position: sticky; top: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
