@@ -38,82 +38,76 @@
    * Keio older terminal PDF dated 2020 is not used for current car recommendations.
    * JR limited-express arrival tracks/consists vary; no universal car recommendation.
    */
-  const checked = '2026年11月29日';
-  const range = count => Array.from({ length: count }, (_, i) => i + 1);
-  // Cars are left-to-right in the diagram; arrow is the arrival direction at Shinjuku.
-  const formation = (label, count, recommended, direction, access, door = '') => ({
-    label, cars: range(count), recommended, direction, access, door
+  const formation = (label, recommended, access, door = '') => ({
+    label, recommended, access, door
   });
-  const south = { station: '新宿駅', gate: '南改札 → 南口', walk: '南口から徒歩約12分',
-    path: '南口から甲州街道を西新宿方面へ。ホテルの位置は下のGoogle Mapsでご確認ください。' };
-  const viaSouth = { station: '新宿駅', walk: 'JR新宿駅南口を目安に、そこから徒歩約12分',
-    path: '改札から南口までの移動時間は別途かかります。甲州街道を西新宿方面へお進みください。' };
-  const unknown = 'おすすめの号車・ドア位置は確認できていないため指定していません。ホームの出口案内をご確認ください。';
+  const south = { station: '新宿駅', gate: '南改札 → 南口', walk: '南口から徒歩約12分' };
+  const viaSouth = { station: '新宿駅', walk: 'JR新宿駅南口を目安に そこから徒歩約12分' };
+  const unknown = 'おすすめの号車・ドア位置は確認できていないため指定していません\nホームの出口案内をご確認ください';
   const jrRoute = (id, name, survey, directions, note = '') => ({ id, name, ...south,
-    sources: ['jr', survey], directions, note,
-    evidence: '号車は写真付きの調査資料による目安です。鉄道会社の公式指定ではありません。' });
+    sources: ['jr', survey], directions, note });
   const routes = [
     jrRoute('yamanote', 'JR山手線', 'yamanote', [
-      { from: '池袋・上野方面から', arrival: '内回り・14番線', formations: [formation('11両編成', 11, [10], 'right', '南改札方面の上り階段・エスカレーター', '10号車4番ドア付近')] },
-      { from: '渋谷・品川方面から', arrival: '外回り・15番線', formations: [formation('11両編成', 11, [10], 'left', '南改札方面の上り階段・エスカレーター', '10号車2番ドア付近')] }
+      { from: '池袋・上野方面から', arrival: '内回り・14番線', formations: [formation('11両編成', [10], '南改札方面の上り階段・エスカレーター', '10号車4番ドア付近')] },
+      { from: '渋谷・品川方面から', arrival: '外回り・15番線', formations: [formation('11両編成', [10], '南改札方面の上り階段・エスカレーター', '10号車2番ドア付近')] }
     ]),
     jrRoute('saikyo', 'JR埼京線', 'saikyo', [
       { from: '大宮・池袋方面から', arrival: '大崎方面行き／新宿止まり', formations: [
-        formation('1番線到着・10両編成', 10, [3], 'right', '南改札方面の上り階段・エスカレーター', '3号車3番ドア付近'),
-        formation('2番線到着・10両編成', 10, [2], 'right', '南改札方面の上り階段・エスカレーター', '2号車3番ドア付近')
+        formation('1番線到着・10両編成', [3], '南改札方面の上り階段・エスカレーター', '3号車3番ドア付近'),
+        formation('2番線到着・10両編成', [2], '南改札方面の上り階段・エスカレーター', '2号車3番ドア付近')
       ] },
-      { from: '大崎・りんかい線・相鉄線方面から', arrival: '3・4番線到着の場合', formations: [formation('10両編成', 10, [2], 'left', '南改札方面の上り階段。エスカレーターは時間帯で向きが変わります。', '2号車1番ドア付近')], note: '新宿止まりは2番線に到着する場合もあります。この場合のおすすめ位置は未確認です。' }
-    ], '埼京線と湘南新宿ラインでは、同じホームでも停車位置が異なります。車内の到着番線案内をご確認ください。'),
+      { from: '大崎・りんかい線・相鉄線方面から', arrival: '3・4番線到着の場合', formations: [formation('10両編成', [2], '南改札方面の上り階段\nエスカレーターは時間帯で向きが変わります', '2号車1番ドア付近')], note: '新宿止まりは2番線に到着する場合もあります\nこの場合のおすすめ位置は未確認です' }
+    ], '埼京線と湘南新宿ラインでは 同じホームでも停車位置が異なります\n車内の到着番線案内をご確認ください'),
     jrRoute('shonan', 'JR湘南新宿ライン', 'shonan', [
       { from: '大宮・高崎・宇都宮方面から', arrival: '南行・1番線到着の場合', formations: [
-        formation('15両編成', 15, [13], 'left', '南改札方面の上り階段・エスカレーター', '13号車1番ドア付近'),
-        formation('10両編成', 10, [8], 'left', '南改札方面の上り階段・エスカレーター', '8号車1番ドア付近')
-      ], note: '2番線到着時のおすすめ位置は未確認です。南改札の表示に従ってお進みください。' },
+        formation('15両編成', [13], '南改札方面の上り階段・エスカレーター', '13号車1番ドア付近'),
+        formation('10両編成', [8], '南改札方面の上り階段・エスカレーター', '8号車1番ドア付近')
+      ], note: '2番線到着時のおすすめ位置は未確認です\n南改札の表示に従ってお進みください' },
       { from: '横浜・逗子・小田原方面から', arrival: '北行・3・4番線', formations: [
-        formation('15両編成', 15, [12], 'right', '南改札方面の上り階段。エスカレーターは時間帯で向きが変わります。', '12号車4番ドア付近'),
-        formation('10両編成', 10, [9], 'right', '南改札方面の上り階段。エスカレーターは時間帯で向きが変わります。', '9号車4番ドア付近')
+        formation('15両編成', [12], '南改札方面の上り階段\nエスカレーターは時間帯で向きが変わります', '12号車4番ドア付近'),
+        formation('10両編成', [9], '南改札方面の上り階段\nエスカレーターは時間帯で向きが変わります', '9号車4番ドア付近')
       ] }
     ]),
     jrRoute('chuo', 'JR中央線快速', 'chuo', [
-      { from: '立川・八王子・高尾方面から', arrival: '東京方面行き・7・8番線', formations: [formation('12両編成', 12, [6], 'left', '南改札方面の上り階段・エスカレーター', '6号車4番ドア付近')] },
-      { from: '東京・御茶ノ水方面から', arrival: '高尾方面行き・11・12番線', formations: [formation('12両編成', 12, [7], 'right', '南改札方面の上りエスカレーター', '7号車1番ドア付近')] }
-    ], 'グリーン車（4・5号車）ではなく、普通車の乗車位置をご案内しています。'),
+      { from: '立川・八王子・高尾方面から', arrival: '東京方面行き・7・8番線', formations: [formation('12両編成', [6], '南改札方面の上り階段・エスカレーター', '6号車4番ドア付近')] },
+      { from: '東京・御茶ノ水方面から', arrival: '高尾方面行き・11・12番線', formations: [formation('12両編成', [7], '南改札方面の上りエスカレーター', '7号車1番ドア付近')] }
+    ], 'グリーン車（4・5号車）ではなく 普通車の乗車位置をご案内しています'),
     jrRoute('sobu', 'JR中央・総武線各駅停車', 'yamanote', [
-      { from: '三鷹・中野方面から', arrival: '千葉方面行き・13番線', formations: [formation('10両編成', 10, [2], 'left', '南改札方面の上り階段・エスカレーター', '2号車3番ドア付近')] },
-      { from: '千葉・秋葉原方面から', arrival: '三鷹方面行き・16番線', formations: [formation('10両編成', 10, [2], 'right', '南改札方面の上り階段・エスカレーター', '2号車3番ドア付近')] }
+      { from: '三鷹・中野方面から', arrival: '千葉方面行き・13番線', formations: [formation('10両編成', [2], '南改札方面の上り階段・エスカレーター', '2号車3番ドア付近')] },
+      { from: '千葉・秋葉原方面から', arrival: '三鷹方面行き・16番線', formations: [formation('10両編成', [2], '南改札方面の上り階段・エスカレーター', '2号車3番ドア付近')] }
     ]),
     { id: 'limited', name: 'JR中央本線（特急）', ...south, sources: ['jr'], directions: [
-      { from: '松本・甲府・河口湖方面から', arrival: 'あずさ・かいじ・富士回遊', note: '到着番線・列車・編成で便利な位置が異なるため、号車は指定していません。到着後「南改札」方面の階段・エスカレーターをご利用ください。9・10番線以外に到着する列車もあります。' }
+      { from: '松本・甲府・河口湖方面から', arrival: 'あずさ・かいじ・富士回遊', note: '到着番線・列車・編成で便利な位置が異なるため 号車は指定していません\n到着後「南改札」方面の階段・エスカレーターをご利用ください\n9・10番線以外に到着する列車もあります' }
     ] },
     { id: 'odakyu', name: '小田急線', ...viaSouth, gate: '小田急南口改札 → 新宿駅南口方面', sources: ['odakyu'], directions: [
       { from: '小田原・藤沢・唐木田方面から', arrival: '一般車', formations: [
-        formation('地上ホーム・10両編成', 10, [4], 'right', '「南口」表示の上り階段'),
-        formation('地下ホーム・10両編成', 10, [3, 6], 'right', '「南口」表示の上り階段'),
-        formation('地下ホーム・8両編成', 8, [1, 4], 'right', '「南口」表示の上り階段')
+        formation('地上ホーム・10両編成', [4], '「南口」表示の上り階段'),
+        formation('地下ホーム・10両編成', [3, 6], '「南口」表示の上り階段'),
+        formation('地下ホーム・8両編成', [1, 4], '「南口」表示の上り階段')
       ] },
       { from: '箱根湯本・小田原方面などから', arrival: '特急ロマンスカー', formations: [
-        formation('GSE・7両編成', 7, [1], 'right', '南口方面の階段・エスカレーター付近'),
-        formation('MSE／EXE・10両編成', 10, [4], 'right', '南口方面の階段・エスカレーター付近')
-      ], note: 'MSE／EXEの6両・4両などの短い編成は、10両と停車位置が異なります。おすすめ号車は指定せず、降車後に南口の表示をご確認ください。' }
-    ], note: '号車は小田急公式ホーム図から読み取れる目安です。ドア番号は指定していません。JR線への連絡改札には入らず、小田急南口改札から外へお進みください。' },
+        formation('GSE・7両編成', [1], '南口方面の階段・エスカレーター付近'),
+        formation('MSE／EXE・10両編成', [4], '南口方面の階段・エスカレーター付近')
+      ], note: 'MSE／EXEの6両・4両などの短い編成は 10両と停車位置が異なります\nおすすめ号車は指定せず 降車後に南口の表示をご確認ください' }
+    ], note: '号車は小田急公式ホーム図から読み取れる目安です\nドア番号は指定していません\nJR線への連絡改札には入らず 小田急南口改札から外へお進みください' },
     { id: 'keio', name: '京王線', ...viaSouth, gate: 'ルミネ口改札 → 南口方面', sources: ['keio'], directions: [
-      { from: '京王八王子・高尾山口・橋本方面から', arrival: '京王線新宿駅', note: '「ルミネ口」方面の階段をご利用ください。改札の利用時間は公式図で6:30〜22:00です。' }
+      { from: '京王八王子・高尾山口・橋本方面から', arrival: '京王線新宿駅', note: '「ルミネ口」方面の階段をご利用ください\n改札の利用時間は公式図で6:30〜22:00です' }
     ], note: unknown },
     { id: 'keio-new', name: '京王新線', ...viaSouth, gate: '京王新線口改札 → 南口方面', sources: ['keio', 'toei'], directions: [
-      { from: '笹塚・幡ヶ谷・初台方面から', arrival: '新線新宿駅・5番線方面', note: '地下ホームから「京王新線口」方面の階段・エスカレーターで改札階へ。改札外の「南口」案内をご確認ください。' }
+      { from: '笹塚・幡ヶ谷・初台方面から', arrival: '新線新宿駅・5番線方面', note: '地下ホームから「京王新線口」方面の階段・エスカレーターで改札階へ\n改札外の「南口」案内をご確認ください' }
     ], note: unknown },
     { id: 'marunouchi', name: '東京メトロ丸ノ内線', ...viaSouth, gate: '丸ノ内線の改札 → JR新宿駅南口方面', sources: ['metro', 'metroPosition'], directions: [
-      { from: '池袋・東京・銀座方面から', arrival: '荻窪・方南町方面行き・1番線', note: 'ホームから階段・エスカレーターで改札階へ。改札を出て、JR新宿駅南口方面の案内に従ってください。' },
-      { from: '荻窪・中野坂上方面から', arrival: '池袋方面行き・2番線', note: 'ホームから改札階へ上がり、改札外の南口方面の案内をご確認ください。' }
-    ], note: `${unknown} 丸ノ内線から南口までは駅構内・改札外の移動があります。JRの改札内へ入る必要はありません。` },
+      { from: '池袋・東京・銀座方面から', arrival: '荻窪・方南町方面行き・1番線', note: 'ホームから階段・エスカレーターで改札階へ\n改札を出て JR新宿駅南口方面の案内に従ってください' },
+      { from: '荻窪・中野坂上方面から', arrival: '池袋方面行き・2番線', note: 'ホームから改札階へ上がり 改札外の南口方面の案内をご確認ください' }
+    ], note: `${unknown} 丸ノ内線から南口までは駅構内・改札外の移動があります\nJRの改札内へ入る必要はありません` },
     { id: 'shinjuku', name: '都営新宿線', ...viaSouth, gate: '京王新線口改札 → 南口方面', sources: ['toei', 'keio'], directions: [
-      { from: '本八幡・市ヶ谷・九段下方面から', arrival: '新宿駅・4番線方面', note: '「京王新線口」方面の階段・エスカレーターで改札階へ。京王線への乗り換えは不要です。改札を出て南口方面へお進みください。' }
+      { from: '本八幡・市ヶ谷・九段下方面から', arrival: '新宿駅・4番線方面', note: '「京王新線口」方面の階段・エスカレーターで改札階へ\n京王線への乗り換えは不要です\n改札を出て南口方面へお進みください' }
     ], note: unknown },
     { id: 'oedo', name: '都営大江戸線', station: '都庁前駅', gate: '改札 → A4出口', walk: 'A4出口から徒歩約8分',
-      path: '地上に出てホテルへ。下のGoogle Mapsで徒歩経路をご確認ください。', sources: ['tocho'], directions: [
-        { from: '光が丘・練馬方面から', arrival: '都庁前駅で下車', note: '新宿・六本木方面行きで都庁前へ。ホームから改札階へ上がり、A4出口へお進みください。' },
-        { from: '六本木・大門方面から', arrival: '都庁前駅で下車', note: '光が丘方面行きで都庁前へ。新宿駅の次の駅です。ホームから改札階へ上がり、A4出口へお進みください。' },
-        { from: '飯田橋・新宿西口方面から', arrival: '都庁前行きの終点で下車', note: '新宿西口駅では降りず、都庁前駅へ。到着ホームから改札階へ上がり、A4出口へお進みください。' }
+      sources: ['tocho'], directions: [
+        { from: '光が丘・練馬方面から', arrival: '都庁前駅で下車', note: '新宿・六本木方面行きで都庁前へ\nホームから改札階へ上がり A4出口へお進みください' },
+        { from: '六本木・大門方面から', arrival: '都庁前駅で下車', note: '光が丘方面行きで都庁前へ\n新宿駅の次の駅です\nホームから改札階へ上がり A4出口へお進みください' },
+        { from: '飯田橋・新宿西口方面から', arrival: '都庁前行きの終点で下車', note: '新宿西口駅では降りず 都庁前駅へ\n到着ホームから改札階へ上がり A4出口へお進みください' }
       ], note: unknown }
   ];
   const root = document.getElementById('trainGuide');
@@ -145,28 +139,13 @@
     panel.setAttribute('aria-hidden', String(!open));
     panel.classList.toggle('is-open', open);
   });
-  function diagram(item) {
-    const figure = el('figure', 'train-figure');
-    figure.append(el('figcaption', '', item.label));
-    figure.append(el('p', 'train-recommendation', `おすすめ：${item.recommended.join('・')}号車`));
-    const summary = `${item.label}。${item.direction === 'left' ? '左' : '右'}向きに進行。おすすめは${item.recommended.join('・')}号車。`;
-    const illustration = el('div', 'train-illustration');
-    illustration.setAttribute('role', 'img'); illustration.setAttribute('aria-label', summary);
-    const arrow = item.direction === 'left' ? '← 進行方向' : '進行方向 →';
-    illustration.append(el('div', `train-direction train-direction-${item.direction}`, arrow));
-    const cars = el('div', 'train-cars');
-    item.cars.forEach(number => {
-      const recommended = item.recommended.includes(number);
-      const car = el('span', `train-car${recommended ? ' is-recommended' : ''}`);
-      car.append(el('span', 'train-car-number', String(number)), el('span', 'train-car-mark', recommended ? '★' : ''));
-      cars.append(car);
-    });
-    illustration.append(cars);
-    figure.append(illustration);
-    figure.append(el('p', 'train-diagram-note', '図の番号は号車です。左から右へ、上の段から順に並びます。★がおすすめです。'));
-    if (item.door) figure.append(el('p', 'train-door', item.door));
-    figure.append(el('p', '', item.access));
-    return figure;
+  function formationGuide(item) {
+    const card = el('div', 'train-formation');
+    card.append(el('p', 'train-formation-label', item.label));
+    card.append(el('p', 'train-recommendation', `おすすめ：${item.recommended.join('・')}号車`));
+    if (item.door) card.append(el('p', 'train-door', item.door));
+    card.append(el('p', '', item.access));
+    return card;
   }
   select.addEventListener('change', () => {
     result.replaceChildren();
@@ -180,16 +159,13 @@
     route.directions.forEach(direction => {
       const block = el('div', 'train-bound');
       block.append(el('h6', '', `${direction.from}お越しの方`), el('p', 'train-platform', direction.arrival));
-      (direction.formations || []).forEach(item => block.append(diagram(item)));
+      (direction.formations || []).forEach(item => block.append(formationGuide(item)));
       if (direction.note) block.append(el('p', '', direction.note));
       result.append(block);
     });
     if (route.note) result.append(el('p', 'train-detail-note', route.note));
-    result.append(el('p', 'train-detail-note', route.path));
-    if (route.evidence) result.append(el('p', 'train-evidence', route.evidence));
     const refs = el('div', 'train-sources');
     route.sources.forEach(key => refs.append(link(key)));
     result.append(refs);
   });
-  document.getElementById('trainChecked').textContent = `${checked} 確認`;
 })();
