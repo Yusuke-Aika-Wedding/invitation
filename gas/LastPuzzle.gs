@@ -7,10 +7,23 @@ function doGet(e) {
   const params = (e && e.parameter) || {};
   try {
     if (!params.action || params.action === 'status') {
-      const result = getStatus_(params.guestId);
-      result.dearGuest = getDearGuestState_(result.guestId);
-      return output_(result, params.callback);
+      try {
+        const result = getStatus_(params.guestId);
+        result.dearGuest = getDearGuestState_(result.guestId);
+        recordLoginServer_(params, 'success', '');
+        return output_(result, params.callback);
+      } catch (error) {
+        recordLoginServer_(params, 'failure', error.message || String(error));
+        throw error;
+      }
     }
+    if (params.action === 'publicInfo') {
+      const { start, end } = getWeddingSchedule_();
+      const now = new Date();
+      return output_({ ok: true, startAt: start ? start.toISOString() : '', phase: dearGuestPhase_(now, start, end), serverTime: now.toISOString() }, params.callback);
+    }
+    if (params.action === 'recordLogin') return output_(recordLoginClient_(params), params.callback);
+    if (params.action === 'submitUnverified') return output_(submitUnverifiedResponse_(params), params.callback);
     if (params.action === 'puzzleHints') return output_(puzzleHints_(params), params.callback);
     if (params.action === 'lastPuzzle') return output_(getLastPuzzle_(params.guestId), params.callback);
     if (params.action === 'recordThanksVisit') return output_(recordThanksVisit_(params), params.callback);

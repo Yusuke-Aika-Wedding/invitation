@@ -1581,3 +1581,9 @@ textarea::placeholder { white-space: pre-wrap; }
 /* Keep the first and last song equally inset from the card border. */
 .prediction-card > .prediction-options:first-child,
 .prediction-card > .prediction-results:first-child { margin-top: 0; }
+
+/* ログインできない場合も招待状と未認証回答へ進める */
+.auth-fallback-button { margin: 18px auto 0; padding: 12px 14px; max-width: 100%; border: 1px solid var(--wine); border-radius: 8px; color: var(--wine-dark); background: transparent; font: inherit; font-size: .9rem; line-height: 1.7; cursor: pointer; overflow-wrap: anywhere; }
+.auth-fallback-button:focus-visible { outline: 2px solid var(--wine); outline-offset: 4px; }
+#authStatus, #formStatus, .anonymous-mode #thanksMessage p { white-space: pre-line; overflow-wrap: anywhere; }
+.anonymous-mode #messageOverlay, .anonymous-mode #prediction, .anonymous-mode #lastPuzzle { display: none !important; }

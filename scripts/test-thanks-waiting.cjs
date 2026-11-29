@@ -13,13 +13,13 @@ function fixture({ known = true, published = false, restored = false } = {}) {
     location:{pathname:'/',search:restored?'?change-id=1':'',hash:restored?'#thanks-entry/joy/fixture-event-00001':''},
     history:{replaceState:(_,__,url)=>{c.location.search=url.includes('?')?url.slice(url.indexOf('?')).split('#')[0]:'';c.location.hash=url.includes('#')?'#'+url.split('#')[1]:'';}},
     document:{getElementById:id=>nodes[id]||null,querySelector:()=>copy,createElement:element},
-    window:{WeddingAccess:{isKeyword:v=>['joy','love','happy'].includes(v.replace(/\s/g,'').toLowerCase()),createVisit:()=>({...visit}),currentVisit:()=>({...visit}),saveVisit:v=>{saved={...v};return v;},rememberGuest(){},openThanks(){opened++;},checkThanks:async v=>v.guestId==='Case_ID'?{ok:true,published,rank:1}:{ok:false,needsGuestId:true,published}}},
-    normalizeGuestId:v=>String(v).trim(),setAuthLoading(){},setAuthStatus(){},isGasConfigured:()=>true,
+    window:{WeddingLogin:{begin:()=>({attemptId:'test-attempt-00001'}),update(){},errorText:e=>e.message},WeddingAccess:{isKeyword:v=>['joy','love','happy'].includes(v.replace(/\s/g,'').toLowerCase()),createVisit:()=>({...visit}),currentVisit:()=>({...visit}),saveVisit:v=>{saved={...v};return v;},rememberGuest(){},openThanks(){opened++;},checkThanks:async v=>v.guestId==='Case_ID'?{ok:true,published,rank:1}:{ok:false,needsGuestId:true,published}}},
+    enterAnonymousSite(){},normalizeGuestId:v=>String(v).trim(),setAuthLoading(){},setAuthStatus(){},isGasConfigured:()=>true,
     jsonp:async(action,p)=>{statusCalls++;return p.guestId==='Case_ID'?{ok:true,guestId:p.guestId}:{ok:false,error:'Invalid ID'};},
     hydrateGuest(){},revealAuthenticatedSite(){revealed++;},removeIdFromAddressBar(){},setupLastPuzzle(){}
   });
   c.entry=entry;
-  vm.runInContext(`let thanksEntry=null,thanksEntryPending=false,thanksEntryRequiresId=false,guestId='',latestStatus={}; const GUEST_ID_STORAGE_KEY='yusuke-aika-wedding-guest-id-v1'; const els={authForm:{addEventListener(){}},guestIdEntry:entry};\n${auth}\nthis.state=()=>({thanksEntry,thanksEntryRequiresId});`,c);
+  vm.runInContext(`let anonymousMode=false,authGeneration=0,thanksEntry=null,thanksEntryPending=false,thanksEntryRequiresId=false,guestId='',latestStatus={}; const GUEST_ID_STORAGE_KEY='yusuke-aika-wedding-guest-id-v1'; const els={authButton:{disabled:false},authForm:{addEventListener(){}},guestIdEntry:entry};\n${auth}\nthis.state=()=>({thanksEntry,thanksEntryRequiresId});`,c);
   return {c,entry,nodes,storage,stats:()=>({revealed,statusCalls,opened,saved})};
 }
 (async()=>{

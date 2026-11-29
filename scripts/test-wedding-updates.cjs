@@ -41,7 +41,7 @@ class Element {
 const section=new Element('section'),list=new Element('div'),intro=new Element('p'),rule=new Element('p'),deadline=new Element('span'),instructions=new Element('span');section.querySelector=s=>s==='.prediction-rule'?rule:intro;
 const gift=new Element('section'),note=new Element('p'),link=new Element('a');note.innerHTML='original';gift.querySelector=s=>s==='.section-note'?note:link;
 let now=Date.parse('2027-01-31T23:59:59+09:00');
-Object.assign(c,{els:{predictionSection:section,predictionList:list},predictionSelections:new Map(),countdownServerTime:now,countdownSyncTime:0,performance:{now:()=>0},latestStatus:{completed:true,attending:true,dearGuest:{phase:'early'},goshugiPayCompleted:false},document:{getElementById:id=>({predictionDeadline:deadline,predictionInstructions:instructions,onlineGift:gift})[id],createElement:t=>new Element(t),createTextNode:t=>({textContent:t})}});
+Object.assign(c,{anonymousMode:false,els:{predictionSection:section,predictionList:list},predictionSelections:new Map(),countdownServerTime:now,countdownSyncTime:0,performance:{now:()=>0},latestStatus:{completed:true,attending:true,dearGuest:{phase:'early'},goshugiPayCompleted:false},document:{getElementById:id=>({predictionDeadline:deadline,predictionInstructions:instructions,onlineGift:gift})[id],createElement:t=>new Element(t),createTextNode:t=>({textContent:t})}});
 const source=fs.readFileSync('js/script.js','utf8');
 vm.runInContext(source.slice(source.indexOf('  function renderOnlineGift('),source.indexOf('  function renderGiftInformation(')),c);
 vm.runInContext(source.slice(source.indexOf('  function predictionQuestionText('),source.indexOf('  function setPredictionCardStatus(')),c);
@@ -53,3 +53,5 @@ state.published=true;state.questions[0].winner=q.options[0];c.renderPrediction(t
 c.renderOnlineGift();assert.equal(link.hidden,false);c.latestStatus.goshugiPayCompleted=true;c.renderOnlineGift();assert.equal(link.hidden,true);assert.equal(note.textContent,'オンラインご祝儀のご利用誠にありがとうございました');assert.equal(note.children[1].tag,'br');c.latestStatus.goshugiPayCompleted=false;c.renderOnlineGift();assert.equal(note.innerHTML,'original');assert.equal(link.hidden,false);
 c.latestStatus.dearGuest.phase='after';c.renderOnlineGift();assert.ok(gift.classes.has('is-hidden'));
 console.log('PASS JST deadline boundaries, single/batch rejection, duplicate safety, O-column preservation, attendance email branches, closed UI and paid/unpaid UI');
+
+c.anonymousMode=true;c.latestStatus.goshugiPayCompleted=true;c.renderOnlineGift();assert.equal(gift.classes.has('is-hidden'),false);assert.equal(link.hidden,false);assert.equal(note.innerHTML,'original');

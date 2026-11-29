@@ -24,6 +24,9 @@
   let predictionSubmitting = false;
   let currentSlide = 0;
   let authenticated = false;
+  let anonymousMode = false;
+  let authGeneration = 0;
+  let unverifiedSubmission = null;
   let lastGiftTrigger = null;
   let giftRequestSequence = 0;
   let pendingGiftConfirmation = '';
@@ -129,6 +132,7 @@
   function setupAuth() {
     if (!els.authForm) return;
 
+    document.getElementById('continueWithoutLogin')?.addEventListener('click', enterAnonymousSite);
     document.getElementById('changeGuestId')?.addEventListener('click', window.WeddingAccess.changeId);
 
     els.authForm.addEventListener('submit', event => {
@@ -182,6 +186,7 @@
     setAuthStatus('', '');
     try {
       const result = availability || await window.WeddingAccess.checkThanks({ ...thanksEntry, guestId: '' });
+      if (anonymousMode) return;
       hint.textContent = result.published === false ? 'そのIDは...少し待ってくださいね' : '';
     } catch (_) { hint.textContent = ''; }
     document.querySelector('.auth-copy').textContent = 'あなたのIDを入力してください';
@@ -197,6 +202,7 @@
     setAuthStatus('', '');
     try {
       const result = await window.WeddingAccess.checkThanks(thanksEntry);
+      if (anonymousMode) return;
       if (result && result.needsGuestId) {
         thanksEntry.guestId = '';
         window.WeddingAccess.saveVisit(thanksEntry);
@@ -219,8 +225,8 @@
         await promptThanksGuest(result);
 
       }
-    } catch (_) {
-      setAuthStatus('通信を確認して もう一度お試しください', 'error');
+    } catch (error) {
+      if (!anonymousMode) setAuthStatus(window.WeddingLogin.errorText(error), 'error');
     } finally {
       thanksEntryPending = false;
       setAuthLoading(false);
@@ -228,39 +234,51 @@
   }
 
   async function authenticateGuest(rawId, options = {}) {
-    if (thanksEntryPending) return;
+    if (thanksEntryPending || els.authButton.disabled) return;
+    const generation = ++authGeneration;
+    const attempt = window.WeddingLogin.begin(rawId, options.returningGuest);
+    const fail = error => {
+      window.WeddingLogin.update(attempt, 'failure', error.message);
+      if (generation === authGeneration) setAuthStatus(window.WeddingLogin.errorText(error), 'error');
+    };
     const access = window.WeddingAccess;
     if (access.isKeyword(rawId)) {
       thanksEntry = thanksEntry || access.createVisit(rawId);
       if (thanksEntry.guestId) await enterThanks();
-      else promptThanksGuest();
+      else await promptThanksGuest();
+      window.WeddingLogin.update(attempt, 'bypass', '合言葉の入場処理へ');
       return;
     }
     if (thanksEntry && !thanksEntryRequiresId) {
       const candidate = normalizeGuestId(rawId);
       if (!/^[A-Za-z0-9_-]{4,64}$/.test(candidate)) {
-        setAuthStatus('IDを半角英数字で正しく入力してください', 'error');
+        fail(new Error('IDを半角英数字で正しく入力してください'));
         return;
       }
       thanksEntry.guestId = candidate;
       await enterThanks();
+      window.WeddingLogin.update(attempt, 'bypass', '感謝サイトの入場処理へ');
       return;
     }
     const candidate = normalizeGuestId(rawId);
     if (!candidate || !/^[A-Za-z0-9_-]{4,64}$/.test(candidate)) {
-      setAuthStatus('IDを半角英数字で正しく入力してください', 'error');
+      fail(new Error('IDを半角英数字で正しく入力してください'));
       if (els.guestIdEntry) els.guestIdEntry.focus();
       return;
     }
     if (!isGasConfigured()) {
-      setAuthStatus('GASのWebアプリURLが未設定です先にセットアップを完了してください', 'error');
+      fail(new Error('GASのWebアプリURLが未設定です'));
       return;
     }
 
     setAuthLoading(true);
     setAuthStatus(options.returningGuest ? '招待状を準備しています' : 'IDを確認しています', '');
     try {
-      const result = await jsonp('status', { guestId: candidate });
+      const result = await jsonp('status', { guestId: candidate, attemptId: attempt.attemptId, occurredAt: attempt.occurredAt, inputId: attempt.inputId, mode: attempt.mode });
+      if (generation !== authGeneration || anonymousMode) {
+        window.WeddingLogin.update(attempt, 'bypass', '確認中に未ログイン閲覧へ切替');
+        return;
+      }
       if (!result || !result.ok) throw new Error((result && result.error) || 'IDを確認できませんでした');
 
       guestId = normalizeGuestId(result.guestId || candidate);
@@ -292,19 +310,24 @@
       revealAuthenticatedSite();
       removeIdFromAddressBar();
       setupLastPuzzle();
+      window.WeddingLogin.update(attempt, 'success');
     } catch (error) {
+      if (generation !== authGeneration || anonymousMode) {
+        window.WeddingLogin.update(attempt, 'failure', error.message);
+        return;
+      }
       try {
         localStorage.removeItem(GUEST_ID_STORAGE_KEY);
       } catch (_) {
         // 何もしません。
       }
-      setAuthStatus(`IDを確認できませんでした${error.message || '入力内容をご確認ください'}`, 'error');
+      fail(error);
       if (els.guestIdEntry) {
         els.guestIdEntry.select();
         els.guestIdEntry.focus();
       }
     } finally {
-      setAuthLoading(false);
+      if (generation === authGeneration) setAuthLoading(false);
     }
   }
 
@@ -350,6 +373,7 @@
     puzzleRequestPending = true;
     try {
       const result = await jsonp('lastPuzzle', { guestId });
+      if (anonymousMode || !authenticated) return;
       if (!result || !result.ok) throw new Error('公開設定を取得できませんでした');
       countdownStart = Date.parse(result.startAt);
       countdownServerTime = Date.parse(result.serverTime);
@@ -489,6 +513,76 @@
       if (els.allergyDetailsInput) els.allergyDetailsInput.value = value;
     }
     updateAllergyFields();
+  }
+
+  function enterAnonymousSite() {
+    ++authGeneration;
+    anonymousMode = true;
+    authenticated = false;
+    const attempt = window.WeddingLogin.begin(els.guestIdEntry.value, false);
+    window.WeddingLogin.update(attempt, 'bypass', 'ログインできない場合はこちら');
+    window.WeddingLogin.clearGuest();
+    guestId = '';
+    thanksEntry = null;
+    thanksEntryRequiresId = false;
+    latestStatus = { completed: false, attending: false, receptionAttending: false, invitationMessage: '', goshugiPayCompleted: false, dearGuest: null, prediction: null };
+    unverifiedSubmission = null;
+    predictionSelections.clear();
+    viewedPuzzles.clear();
+    window.clearInterval(puzzleTimer);
+    window.clearTimeout(puzzleReleaseTimer);
+    puzzleTimer = null;
+    delete document.body.dataset.defaultName;
+    els.form.reset();
+    els.form.setAttribute('autocomplete', 'off');
+    els.form.querySelectorAll('input, textarea').forEach(input => {
+      input.setAttribute('autocomplete', 'off');
+      if (input.type === 'radio' || input.type === 'checkbox') { input.checked = false; input.defaultChecked = false; }
+      else { input.value = ''; input.defaultValue = ''; }
+    });
+    els.guestIdEntry.value = '';
+    updateAllergyFields();
+    setStatus('', '');
+    setAuthStatus('', '');
+    setAuthLoading(false);
+    els.messageGuestName.textContent = '';
+    els.messageBody.replaceChildren();
+    els.overlay.hidden = true;
+    els.authOverlay.hidden = true;
+    document.getElementById('thanksLoading').hidden = true;
+    document.getElementById('thanksEntryHint')?.remove();
+    els.predictionList.replaceChildren();
+    els.predictionSection.classList.add('is-hidden');
+    document.getElementById('lastPuzzle').classList.add('is-hidden');
+    document.getElementById('lastPuzzleContent').replaceChildren();
+    document.getElementById('puzzleHints').replaceChildren();
+    document.getElementById('changeGuestId').textContent = 'IDを入力する';
+    document.body.classList.remove('auth-locked', 'has-overlay');
+    document.body.classList.add('invitation-open', 'anonymous-mode');
+    els.invitationPage.classList.remove('is-hidden');
+    setFormCompleted(false, false);
+    renderOnlineGift();
+    countdownStart = Date.parse(config.weddingDateIso);
+    countdownServerTime = Date.now();
+    countdownSyncTime = performance.now();
+    updateCountdown();
+    history.replaceState(null, '', location.pathname);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    restartHandwriting(els.invitationPage);
+    void refreshPublicInfo();
+  }
+
+  async function refreshPublicInfo() {
+    try {
+      const result = await jsonp('publicInfo');
+      if (!anonymousMode || !result?.ok) return;
+      countdownStart = Date.parse(result.startAt);
+      countdownServerTime = Date.parse(result.serverTime);
+      countdownSyncTime = performance.now();
+      updateCountdown();
+      const arrival = document.querySelector('.venue-arrival-note');
+      if (arrival) arrival.textContent = window.WeddingDearGuest.selectArrival(result.phase).join(' ');
+    } catch (_) { /* GASに接続できなくても閲覧は継続する。 */ }
   }
 
   function revealAuthenticatedSite() {
@@ -864,15 +958,15 @@
   function renderOnlineGift() {
     const section = document.getElementById('onlineGift');
     if (!section) return;
-    section.classList.toggle('is-hidden', !(latestStatus.completed && latestStatus.attending && latestStatus.dearGuest?.phase !== 'after'));
+    section.classList.toggle('is-hidden', !(anonymousMode || (latestStatus.completed && latestStatus.attending && latestStatus.dearGuest?.phase !== 'after')));
     const note = section.querySelector('.section-note');
     if (!note.dataset.originalHtml) note.dataset.originalHtml = note.innerHTML;
-    if (latestStatus.goshugiPayCompleted) {
+    if (!anonymousMode && latestStatus.goshugiPayCompleted) {
       note.replaceChildren(document.createTextNode('オンラインご祝儀のご利用'), document.createElement('br'), document.createTextNode('誠にありがとうございました'));
     } else {
       note.innerHTML = note.dataset.originalHtml;
     }
-    section.querySelector('.button-link').hidden = latestStatus.goshugiPayCompleted;
+    section.querySelector('.button-link').hidden = !anonymousMode && latestStatus.goshugiPayCompleted;
   }
 
   function isPredictionClosed(prediction) {
@@ -2086,12 +2180,12 @@
     els.form.addEventListener('submit', async event => {
       event.preventDefault();
       if (submitting) return;
-      if (!guestId || !authenticated) {
+      if (!anonymousMode && (!guestId || !authenticated)) {
         setStatus('IDの認証情報がありませんIDを再入力してください', 'error');
         return;
       }
       if (!isGasConfigured()) {
-        setStatus('GASのWebアプリURLが未設定です', 'error');
+        setStatus(anonymousMode ? '回答を送信できませんでした\n時間をおいて もう一度お試しください\n解消しない場合は 新郎新婦にご連絡ください' : 'GASのWebアプリURLが未設定です', 'error');
         return;
       }
       if (!els.form.checkValidity()) {
@@ -2115,6 +2209,13 @@
         return;
       }
 
+      if (anonymousMode) {
+        const snapshot = JSON.stringify(payload);
+        if (!unverifiedSubmission || unverifiedSubmission.snapshot !== snapshot) {
+          unverifiedSubmission = { snapshot, id: window.WeddingLogin.id() };
+        }
+        payload.submissionId = unverifiedSubmission.id;
+      }
       submitting = true;
       const confirmed = await confirmAnswers([
         ['氏名', payload.name], ['メールアドレス', payload.email],
@@ -2125,8 +2226,17 @@
       setLoading(true);
       setStatus(['送信しています', '画面を閉じずにお待ちください'], '');
       try {
-        const result = await jsonp('submit', payload);
+        const result = await jsonp(anonymousMode ? 'submitUnverified' : 'submit', payload);
         if (!result || !result.ok) throw new Error((result && result.error) || '送信に失敗しました');
+        if (anonymousMode) {
+          els.form.classList.add('is-hidden');
+          els.rsvpInstruction.classList.add('is-hidden');
+          els.thanks.classList.remove('is-hidden');
+          els.thanks.querySelector('strong').textContent = 'ご回答を受け付けました';
+          els.thanks.querySelector('p').textContent = '新郎新婦が内容を確認いたします\n受付番号：' + result.receiptId + (result.emailSent ? '\n確認メールをご確認ください' : '\n回答は保存されていますが 確認メールを送信できませんでした\n新郎新婦にご連絡ください');
+          renderOnlineGift();
+          return;
+        }
         const displayName = String(result.displayName || payload.name || 'ゲスト').trim();
         if (els.nameInput) els.nameInput.value = displayName;
         document.body.dataset.defaultName = displayName;
@@ -2143,7 +2253,7 @@
         const target = document.getElementById('rsvp');
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (error) {
-        setStatus(`送信できませんでした${error.message || 'GASの設定を確認してください'}`, 'error');
+        setStatus(anonymousMode ? '回答を送信できませんでした\n時間をおいて もう一度お試しください\n解消しない場合は 新郎新婦にご連絡ください' : `送信できませんでした${error.message || 'GASの設定を確認してください'}`, 'error');
       } finally {
         setLoading(false);
         submitting = false;
