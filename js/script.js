@@ -2233,7 +2233,7 @@
           els.rsvpInstruction.classList.add('is-hidden');
           els.thanks.classList.remove('is-hidden');
           els.thanks.querySelector('strong').textContent = 'ご回答を受け付けました';
-          els.thanks.querySelector('p').textContent = '新郎新婦が内容を確認いたします\n受付番号：' + result.receiptId + (result.emailSent ? '\n確認メールをご確認ください' : '\n回答は保存されていますが 確認メールを送信できませんでした\n新郎新婦にご連絡ください');
+          els.thanks.querySelector('p').textContent = '新郎新婦が内容を確認いたします' + (result.emailSent ? '\n確認メールをご確認ください' : '\n回答は保存されていますが 確認メールを送信できませんでした\n新郎新婦にご連絡ください');
           renderOnlineGift();
           return;
         }
