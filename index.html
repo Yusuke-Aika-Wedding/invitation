@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&amp;family=Noto+Serif+JP:wght@400;500;600;700&amp;family=Old+Standard+TT:wght@400;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261129-access-support">
+  <link rel="stylesheet" href="css/style.css?v=20261129-train-guide">
 </head>
 <body class="auth-locked">
   <div id="thanksLoading" class="thanks-loading" role="status" aria-live="polite" hidden>
@@ -111,6 +111,31 @@
             <p>東京都新宿区<br>西新宿三丁目4-7<br>TEL：03-3299-4534</p>
             <p class="venue-reception-floor">受付場所：16F</p>
             <p class="venue-link-note"><span>会場名をタップすると</span><br><span>公式HPを開けます</span></p>
+            <div id="trainGuide" class="train-guide" aria-labelledby="train-title">
+              <h4 id="train-title"><span class="train-kicker">By Train</span><span>電車でお越しの方へ</span></h4>
+              <dl class="train-stations">
+                <div><dt>JR新宿駅</dt><dd><span>南改札・南口</span><strong>徒歩約<span class="number-font">12</span>分</strong></dd></div>
+                <div><dt><span class="train-line-name">都営大江戸線</span>都庁前駅</dt><dd><span>A4出口</span><strong>徒歩約<span class="number-font">8</span>分</strong></dd></div>
+              </dl>
+              <p class="train-station-note">出口から会場までの目安です</p>
+              <button id="trainGuideToggle" class="train-toggle" type="button" aria-expanded="false" aria-controls="trainGuidePanel" hidden>
+                <span><strong>路線別アクセスガイド</strong><small>おすすめの号車・改札口</small></span>
+                <svg class="train-chevron" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div id="trainGuidePanel" class="train-panel" aria-hidden="true" inert>
+                <div class="train-panel-inner">
+                  <div class="train-panel-content">
+                    <label for="trainRoute">ご利用の路線を選択してください</label>
+                    <div class="train-select-wrap"><select id="trainRoute"><option value="">路線を選択してください</option></select></div>
+                    <p id="trainRouteStatus" class="train-sr-only" role="status" aria-live="polite"></p>
+                    <div id="trainRouteResult"></div>
+                    <p class="train-update-note">工事・運行状況により変更になる場合があります。2027年3月21日も、駅の案内を優先してお進みください。</p>
+                    <p class="train-update-note"><span id="trainChecked">2026年11月29日 確認</span> · <a href="https://www.kimptonshinjuku.com/jp/hotel-faq/" target="_blank" rel="noopener">ホテル公式のアクセス案内</a></p>
+                  </div>
+                </div>
+              </div>
+              <noscript><p class="train-station-note">路線別ガイドはJavaScriptを有効にしてご覧ください。</p></noscript>
+            </div>
             <p class="venue-arrival-note">当日はお気をつけて<br class="mobile-only">お越しください</p>
             <a class="button-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%82%AD%E3%83%B3%E3%83%97%E3%83%88%E3%83%B3%E6%96%B0%E5%AE%BF%E6%9D%B1%E4%BA%AC" target="_blank" rel="noopener">Open Google Maps</a>
           </article>
@@ -191,5 +216,6 @@
   <script src="js/handwriting-guides.js?v=20261113-invitation-copy"></script>
   <script src="js/dear-guest.js?v=20261129-access-support"></script>
   <script src="js/script.js?v=20261129-reply-copy"></script>
+  <script src="js/train-guide.js?v=20261129-train-guide"></script>
 </body>
 </html>

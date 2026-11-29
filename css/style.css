@@ -1578,6 +1578,68 @@ textarea::placeholder { white-space: pre-wrap; }
 
 .venue-link-note span { white-space: nowrap; }
 
+/* Venue / By Train: scoped to preserve the invitation's other controls. */
+.train-guide { width: 100%; min-width: 0; margin: 28px 0 22px; padding-top: 24px; border-top: 1px solid var(--line); text-align: left; font-size: 1rem; letter-spacing: .025em; }
+.train-guide h4 { margin: 0 0 20px; text-align: center; font-size: 1rem; font-weight: 500; }
+.train-guide h4 > span { display: block; }
+.train-kicker { color: var(--gold); font-family: var(--script); font-size: 2.4rem; line-height: 1.25; letter-spacing: 0; }
+.train-stations { margin: 0; }
+.train-stations > div + div { margin-top: 18px; }
+.train-stations dt { color: var(--ink); font-weight: 600; }
+.train-line-name { display: block; font-size: .875rem; color: var(--muted); font-weight: 400; }
+.train-stations dd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 3px 0 0; color: var(--muted); }
+.train-stations dd strong { color: var(--wine-dark); font-size: .95rem; font-weight: 500; white-space: nowrap; }
+.train-stations .number-font { margin: 0 2px; font-size: 1.5rem; }
+.venue-card .train-station-note { margin-top: 12px; font-size: .875rem; text-align: center; }
+.train-toggle { display: flex; width: 100%; min-height: 76px; margin-top: 24px; padding: 16px; align-items: center; justify-content: space-between; gap: 12px; color: var(--ink); border: 1px solid var(--line); border-radius: 14px; background: rgba(181,139,93,.07); font: inherit; text-align: left; cursor: pointer; }
+.train-toggle[hidden] { display: none; }
+.train-toggle strong { display: block; font-size: 1rem; font-weight: 600; }
+.train-toggle small { display: block; margin-top: 3px; color: var(--muted); font-size: .875rem; }
+.train-chevron { flex-shrink: 0; color: var(--wine-dark); transition: transform .3s ease; }
+.train-toggle[aria-expanded="true"] .train-chevron { transform: rotate(180deg); }
+.train-toggle:focus-visible, .train-guide select:focus-visible, .train-guide a:focus-visible { outline: 2px solid var(--wine); outline-offset: 4px; }
+.train-panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .35s ease, visibility .35s; }
+.train-panel.is-open { grid-template-rows: 1fr; visibility: visible; }
+.train-panel-inner { min-height: 0; overflow: hidden; }
+.train-panel-content { padding: 24px 0 0; }
+.train-guide label { display: block; margin-bottom: 10px; font-size: .95rem; }
+.train-select-wrap { position: relative; }
+.train-select-wrap::after { position: absolute; right: 18px; top: 21px; width: 8px; height: 8px; border-right: 1.5px solid var(--wine-dark); border-bottom: 1.5px solid var(--wine-dark); transform: rotate(45deg); content: ''; pointer-events: none; }
+.train-guide select { appearance: none; display: block; width: 100%; max-width: 100%; min-width: 0; min-height: 52px; padding: 12px 38px 12px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-size: 1rem; letter-spacing: 0; }
+.train-route-name { margin: 26px 0 12px; font-size: 1.1rem; color: var(--wine-dark); font-weight: 600; }
+.train-destination { padding: 14px 16px; border-left: 2px solid var(--gold); background: rgba(181,139,93,.07); }
+.venue-card .train-walk { color: var(--wine-dark); }
+.train-bound { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.train-bound h6 { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 600; }
+.venue-card .train-platform { margin-top: 4px; font-size: .875rem; }
+.train-figure { margin: 18px 0 0; padding: 14px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.6); }
+.train-figure figcaption { font-size: .875rem; color: var(--muted); }
+.venue-card .train-recommendation { color: var(--wine-dark); font-weight: 600; }
+.train-direction { margin: 12px 0 7px; font-size: .875rem; color: var(--muted); }
+.train-direction-right { text-align: right; }
+.train-cars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 5px; padding: 0 2px 4px; }
+.train-car { position: relative; display: flex; min-width: 0; min-height: 47px; align-items: center; justify-content: center; flex-direction: column; border: 1px solid #bbaa9b; border-top: 4px solid #cbbbad; border-radius: 6px 6px 4px 4px; background: #f2ede7; color: #65534a; font-family: var(--number); font-size: 1.1rem; line-height: 1.1; letter-spacing: 0; }
+.train-car::after { position: absolute; left: 18%; right: 18%; bottom: -4px; height: 4px; border-left: 5px solid #8a7768; border-right: 5px solid #8a7768; content: ''; }
+.train-car.is-recommended { background: #82603d; border-color: #82603d; color: #fffaf6; }
+.train-car-mark { min-height: 13px; font-family: sans-serif; font-size: .75rem; }
+.venue-card .train-door { font-size: .9rem; color: var(--wine-dark); }
+.train-figure p { font-size: .95rem; }
+.venue-card .train-detail-note { margin-top: 20px; }
+.venue-card .train-evidence, .venue-card .train-update-note { margin-top: 20px; font-size: .875rem; }
+.train-sources { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; font-size: .875rem; }
+.train-sources a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+.train-guide a { text-underline-offset: 4px; }
+.train-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 600px) and (max-width: 820px) {
+  .train-cars { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media (min-width: 821px) {
+  .venue-layout:has(.train-guide) .map-card { align-self: start; position: sticky; top: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .train-panel, .train-chevron { transition: none; }
+}
+
 /* Keep the first and last song equally inset from the card border. */
 .prediction-card > .prediction-options:first-child,
 .prediction-card > .prediction-results:first-child { margin-top: 0; }
