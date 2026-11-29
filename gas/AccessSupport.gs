@@ -16,7 +16,9 @@ function setupAccessSupport() {
     sheet.getRange('P1').setNote('確認後に「転記済み」へ変更してください。確認メールは受付のみを案内し、回答確定を意味しません。');
     sheet.hideColumns(18);
     SpreadsheetApp.flush();
-  } finally { lock.releaseLock(); }
+  } finally {
+    try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+  }
 }
 function createSupportSheet_(book, name, headers) {
   let sheet = book.getSheetByName(name);
@@ -77,7 +79,9 @@ function writeLoginHistory_(event, server) {
     sheet.getRange(row, 2).setNumberFormat('yyyy/mm/dd hh:mm:ss');
     sheet.getRange(row, 9).setNumberFormat('yyyy/mm/dd hh:mm:ss');
     return { ok: true };
-  } finally { lock.releaseLock(); }
+  } finally {
+    try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+  }
 }
 function recordLoginServer_(params, result, detail) {
   if (!params.attemptId) return;
@@ -136,5 +140,7 @@ function submitUnverifiedResponse_(params) {
       sheet.getRange(row, 17).setValue(supportText_('送信失敗: ' + error.message, 500));
     }
     return { ok: true, receiptId: id, emailSent };
-  } finally { lock.releaseLock(); }
+  } finally {
+    try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+  }
 }
