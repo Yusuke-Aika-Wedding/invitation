@@ -30,7 +30,7 @@ function setupManualConfirmation() {
     sheet.getRange(2, 16, sheet.getMaxRows() - 1, 1).setDataValidation(validation);
     sheet.setColumnWidth(16, 200);
     sheet.setColumnWidth(17, 360);
-    sheet.getRange(2, 17, sheet.getMaxRows() - 1, 1).setWrap(true);
+    sheet.getRange(2, 17, sheet.getMaxRows() - 1, 1).clearDataValidations().setNumberFormat('@').setWrap(true);
     if (!ScriptApp.getProjectTriggers().some(trigger => trigger.getHandlerFunction() === 'handleManualConfirmationEdit')) {
       ScriptApp.newTrigger('handleManualConfirmationEdit').forSpreadsheet(APP_CONFIG.spreadsheetId).onEdit().create();
     }
