@@ -1583,13 +1583,13 @@ textarea::placeholder { white-space: pre-wrap; }
 .train-guide h4 { margin: 0 0 20px; text-align: center; font-size: 1rem; font-weight: 500; }
 .train-guide h4 > span { display: block; }
 .train-kicker { color: var(--gold); font-family: var(--script); font-size: 2.4rem; line-height: 1.25; letter-spacing: 0; }
-.train-stations { margin: 0; }
-.train-stations > div + div { margin-top: 18px; }
+.train-stations { margin: 0; font-size: clamp(.75rem, 3.2vw, .95rem); letter-spacing: 0; }
+.train-stations > div { display: flex; align-items: baseline; gap: .7em; white-space: nowrap; }
+.train-stations > div + div { margin-top: 14px; }
 .train-stations dt { color: var(--ink); font-weight: 600; }
-.train-line-name { display: block; font-size: .875rem; color: var(--muted); font-weight: 400; }
-.train-stations dd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 3px 0 0; color: var(--muted); }
-.train-stations dd strong { color: var(--wine-dark); font-size: .95rem; font-weight: 500; white-space: nowrap; }
-.train-stations .number-font { margin: 0 2px; font-size: 1.5rem; }
+.train-stations dd { display: flex; flex: 1; align-items: baseline; justify-content: space-between; gap: .7em; margin: 0; color: var(--muted); }
+.train-stations dd strong { color: var(--wine-dark); font-size: inherit; font-weight: 500; }
+.train-stations .number-font { font: inherit; }
 .venue-card .train-station-note { margin-top: 12px; font-size: .875rem; text-align: center; }
 .train-toggle { display: flex; width: 100%; min-height: 76px; margin-top: 24px; padding: 16px; align-items: center; justify-content: space-between; gap: 12px; color: var(--ink); border: 1px solid var(--line); border-radius: 14px; background: rgba(181,139,93,.07); font: inherit; text-align: left; cursor: pointer; }
 .train-toggle[hidden] { display: none; }
@@ -1602,28 +1602,21 @@ textarea::placeholder { white-space: pre-wrap; }
 .train-panel.is-open { grid-template-rows: 1fr; visibility: visible; }
 .train-panel-inner { min-height: 0; overflow: hidden; }
 .train-panel-content { padding: 24px 0 0; }
-.train-guide label { display: block; margin-bottom: 10px; font-size: .95rem; }
-.train-select-wrap { position: relative; }
-.train-select-wrap::after { position: absolute; right: 18px; top: 21px; width: 8px; height: 8px; border-right: 1.5px solid var(--wine-dark); border-bottom: 1.5px solid var(--wine-dark); transform: rotate(45deg); content: ''; pointer-events: none; }
-.train-guide select { appearance: none; display: block; width: 100%; max-width: 100%; min-width: 0; min-height: 52px; padding: 12px 38px 12px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-size: 1rem; letter-spacing: 0; }
-.train-route-name { margin: 26px 0 12px; font-size: 1.1rem; color: var(--wine-dark); font-weight: 600; }
-.train-destination { padding: 14px 16px; border-left: 2px solid var(--gold); background: rgba(181,139,93,.07); }
-.venue-card .train-walk { color: var(--wine-dark); }
-.train-bound { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
-.train-bound h6 { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 600; }
-.venue-card .train-platform { margin-top: 4px; font-size: .875rem; }
-.train-formation { margin: 18px 0 0; padding: 14px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.6); }
-.venue-card .train-formation-label { margin-top: 0; font-size: .875rem; color: var(--muted); }
-.venue-card .train-recommendation { color: var(--wine-dark); font-weight: 600; }
-.venue-card .train-door { font-size: .9rem; color: var(--wine-dark); }
-.train-formation p { font-size: .95rem; }
-.train-bound p, .train-detail-note { white-space: pre-line; }
-.venue-card .train-detail-note { margin-top: 20px; }
-.venue-card .train-update-note { margin-top: 20px; font-size: .875rem; }
-.train-sources { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; font-size: .875rem; }
-.train-sources a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
-.train-guide a { text-underline-offset: 4px; }
-.train-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.train-car-table { width: 100%; border-collapse: collapse; font-size: clamp(.8rem, 3.4vw, 1rem); line-height: 1.8; letter-spacing: 0; }
+.train-car-table th { text-align: left; font-weight: 400; }
+.train-car-table .train-company { padding: 12px 10px; border-radius: 8px; background: rgba(73,35,28,.05); font-weight: 600; }
+.train-car-table th[scope="row"], .train-car-table td { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.train-car-table tbody tr:last-child > * { border-bottom: 0; }
+.train-car-table td { text-align: right; white-space: nowrap; padding-left: 8px; }
+.train-route-label { display: block; position: relative; padding-left: 14px; overflow-wrap: anywhere; }
+.train-route-kind { display: inline-block; white-space: nowrap; }
+.train-route-label::before { content: ''; position: absolute; left: 0; top: 3px; bottom: 3px; min-height: 20px; width: 4px; border-radius: 3px; background: var(--route-color); }
+.venue-card .train-update-note { margin-top: 18px; font-size: .8rem; line-height: 1.9; text-align: left; }
+@media (max-width: 374px) {
+  .venue-layout .venue-card { padding-inline: 14px; }
+  .train-toggle { padding-inline: 12px; gap: 8px; }
+  .train-toggle strong { font-size: .9rem; }
+}
 @media (min-width: 821px) {
   .section:has(.train-guide) { overflow: clip; }
   .venue-layout:has(.train-guide) .map-card { align-self: start; position: sticky; top: 24px; }
