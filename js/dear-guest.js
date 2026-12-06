@@ -67,7 +67,7 @@
   function selectArrival(phase) {
     if (phase === 'after') return ['ご来場ありがとうございました'];
     const day = phase === 'eve' ? '明日' : ['today', 'during'].includes(phase) ? '本日' : '当日';
-    return [`${day}はお気をつけて`, 'お越しください'];
+    return [`${day}は`, 'お気をつけてお越しください'];
   }
   window.WeddingDearGuest = { selectMessage, selectRsvp, selectArrival };
 })();

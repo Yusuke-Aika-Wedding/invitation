@@ -572,6 +572,16 @@
     void refreshPublicInfo();
   }
 
+  function renderArrival(arrival, phase) {
+    const text = window.WeddingDearGuest.selectArrival(phase);
+    arrival.replaceChildren(document.createTextNode(text[0]));
+    if (text[1]) {
+      const phrase = document.createElement('span');
+      phrase.textContent = text[1];
+      arrival.append(document.createTextNode(' '), phrase);
+    }
+  }
+
   async function refreshPublicInfo() {
     try {
       const result = await jsonp('publicInfo');
@@ -581,7 +591,7 @@
       countdownSyncTime = performance.now();
       updateCountdown();
       const arrival = document.querySelector('.venue-arrival-note');
-      if (arrival) arrival.textContent = window.WeddingDearGuest.selectArrival(result.phase).join(' ');
+      if (arrival) renderArrival(arrival, result.phase);
     } catch (_) { /* GASに接続できなくても閲覧は継続する。 */ }
   }
 
@@ -906,15 +916,7 @@
 
     const phase = latestStatus.dearGuest ? latestStatus.dearGuest.phase : 'early';
     const arrival = document.querySelector('.venue-arrival-note');
-    if (arrival) {
-      const text = window.WeddingDearGuest.selectArrival(phase);
-      arrival.replaceChildren(document.createTextNode(text[0]));
-      if (text[1]) {
-        const br = document.createElement('br');
-        br.className = 'mobile-only';
-        arrival.append(br, document.createTextNode(text[1]));
-      }
-    }
+    if (arrival) renderArrival(arrival, phase);
     const copy = window.WeddingDearGuest.selectMessage({ ...latestStatus, puzzleViewed: hasViewedPuzzle() }, phase);
     const sentences = copy.custom
       ? [[{ text: copy.text.replace(/\r\n?/g, '\n'), custom: true }]]
