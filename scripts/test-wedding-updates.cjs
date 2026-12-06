@@ -22,7 +22,9 @@ const guest=c.rowToObject_(['fixture','Fixture','','出席','欠席','','','',''
 const data={name:'Fixture',invitationUrl:'https://yusuke-aika-wedding.com/',allergy:'なし'};
 for(const ceremony of ['出席','欠席'])for(const reception of ['出席','欠席']) {
  const mail=c.buildConfirmationText_({...data,ceremonyAttendance:ceremony,receptionAttendance:reception});
- assert.ok(mail.includes('受付 9:30〜9:45'));assert.equal(mail.includes('またお会いできる日を楽しみにしております'),ceremony==='欠席'&&reception==='欠席');
+ assert.ok(mail.includes('受付 9:30〜9:45'));assert.equal(mail.includes('またお会いできる日を\n楽しみにしております'),ceremony==='欠席'&&reception==='欠席');
+ assert.ok(mail.includes('披露宴 11:00〜14:00\n\n\n【会場】'));
+ assert.ok(c.buildHtmlMailParagraphs_(mail).includes('margin:56px 0 0;'));
  assert.equal(mail.includes('当日お会いできますことを'),ceremony==='出席'||reception==='出席');
 }
 for(const daysBefore of [1,7])assert.ok(c.buildReminderText_({...data,daysBefore}).includes('受付 9:30〜9:45'));

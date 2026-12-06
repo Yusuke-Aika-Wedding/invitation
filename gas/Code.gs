@@ -1222,9 +1222,9 @@ function assertDedicatedExecutionAccount_() {
 function buildConfirmationText_(data) {
   const closing = isAttending_(data.ceremonyAttendance, data.receptionAttendance)
     ? '当日お会いできますことを \n心より楽しみにしております！'
-    : 'またお会いできる日を楽しみにしております';
+    : 'またお会いできる日を\n楽しみにしております';
   const messageParagraph = data.message ? `\n\n【メッセージ】\n${data.message}` : '';
-  return `${data.name} 様\n\n結婚式へのご出欠について \nご回答いただき \n誠にありがとうございます\n以下の内容で承りました\n\n【挙式】${data.ceremonyAttendance}\n【披露宴】${data.receptionAttendance}\n【アレルギー】${data.allergy || 'なし'}${messageParagraph}\n\n【日時】${APP_CONFIG.weddingDateLabel}\n受付 ${APP_CONFIG.checkInTimeLabel}\n挙式 ${APP_CONFIG.ceremonyTimeLabel}\n披露宴 ${APP_CONFIG.receptionTimeLabel}\n\n【会場】${APP_CONFIG.venueName}\n${APP_CONFIG.venueUrl}\n\nGoogle Map：${APP_CONFIG.mapUrl}\n\n招待状URL：\n${data.invitationUrl}\n\n${closing}\n\nYusuke & Aika`;
+  return `${data.name} 様\n\n結婚式へのご出欠について \nご回答いただき \n誠にありがとうございます\n以下の内容で承りました\n\n【挙式】${data.ceremonyAttendance}\n【披露宴】${data.receptionAttendance}\n【アレルギー】${data.allergy || 'なし'}${messageParagraph}\n\n【日時】${APP_CONFIG.weddingDateLabel}\n受付 ${APP_CONFIG.checkInTimeLabel}\n挙式 ${APP_CONFIG.ceremonyTimeLabel}\n披露宴 ${APP_CONFIG.receptionTimeLabel}\n\n\n【会場】${APP_CONFIG.venueName}\n${APP_CONFIG.venueUrl}\n\nGoogle Map：${APP_CONFIG.mapUrl}\n\n招待状URL：\n${data.invitationUrl}\n\n${closing}\n\nYusuke & Aika`;
 }
 
 function buildReminderText_(data) {
@@ -1297,6 +1297,8 @@ function buildHtmlMailParagraphs_(textBody) {
         return '';
       }
       if (!part) return '';
+      // Two blank lines before the venue use the email's 28px line height.
+      if (gap === 34 && part.startsWith('【会場】')) gap = 56;
       const margin = gap ? `${gap}px 0 0` : '0';
       const scheduleLines = part.split('\n');
       if (scheduleLines.length === 4 && scheduleLines[0].startsWith('【日時】') &&
