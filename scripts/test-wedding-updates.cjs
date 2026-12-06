@@ -31,7 +31,7 @@ for(const daysBefore of [1,7])assert.ok(c.buildReminderText_({...data,daysBefore
 // RSVP must not erase the independently edited O column.
 let writtenWidth=0;
 c.getMainSheet_=()=>({getRange:(row,col,n,width)=>({setValues(values){writtenWidth=width;assert.equal(values[0].length,14)},setValue(){}})});
-c.ensureHeaders_=()=>{};c.assertConfirmationEmailReady_=()=>{};c.sendConfirmationEmail_=()=>{};
+c.assertDedicatedExecutionAccount_=()=>{};c.setConfirmationDelivery_=()=>{};c.ensureHeaders_=()=>{};c.assertConfirmationEmailReady_=()=>{};c.sendConfirmationEmail_=()=>{};
 c.findGuestRecord_=()=>({rowNumber:2,values:{id:'fixture',goshugiPay:'振込完了'}});
 const response=c.submitResponse_({guestId:'fixture',name:'Fixture',email:'fixture@example.com',ceremonyAttendance:'出席',receptionAttendance:'欠席',allergyChoice:'なし'});
 assert.equal(writtenWidth,14);assert.equal(response.goshugiPayCompleted,true);

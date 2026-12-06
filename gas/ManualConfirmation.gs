@@ -71,6 +71,10 @@ function sendManualConfirmationRow_(sheet, rowNumber) {
     return;
   }
   if (/^(送信処理中|要確認|送信済み)/.test(previous)) return;
+  if (confirmationDeliveryNeedsReview_(values)) {
+    result.setValue('要確認：通常回答のメール送信結果が不明です。送信済みメールを確認してください');
+    return;
+  }
   let attempted = false;
   try {
     if (!values.id || !values.name) throw new Error('ID・ゲスト名を確認してください');

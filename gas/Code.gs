@@ -177,7 +177,6 @@ function doGetInvitation_(e) {
     if (action === 'submit') return output_(submitResponse_(params), params.callback);
     if (action === 'submitPredictions') return output_(submitPredictions_(params), params.callback);
     if (action === 'submitPrediction') return output_(submitPrediction_(params), params.callback);
-    if (action === 'sendThanksNow') return output_({ ok: true, sent: sendAfterReceptionThanksEmails_(true) }, params.callback);
     return output_({ ok: false, error: 'Unknown action.' }, params.callback);
   } catch (error) {
     console.error(error && error.stack ? error.stack : error);
@@ -211,6 +210,7 @@ function getStatus_(guestIdRaw) {
     guestId: values.id,
     displayName: values.name || 'ゲスト',
     completed: completed,
+    emailSent: completed && Boolean(values.confirmationSentAt),
     attending: isAttending_(values.ceremony, values.reception),
     receptionAttending: normalizeAttendance_(values.reception) === '出席',
     email: values.email || '',
@@ -263,51 +263,55 @@ function submitResponse_(params) {
     if (!record) throw new Error('ゲスト情報が見つかりません');
     const storedGuestId = record.values.id || guestId;
 
-    // 回答を書き込む前に、実行アカウント・メール権限・残り送信枠を確認する。
-    assertConfirmationEmailReady_(email);
-    const now = new Date();
-    const invitationUrl = getInvitationUrl_();
-    // RSVP writes only A:N; never overwrite the independently managed payment status in O.
-    sheet.getRange(record.rowNumber, 1, 1, COL.invitationMessage).setValues([[
-      storedGuestId,
-      name,
-      email,
-      ceremonyAttendance,
-      receptionAttendance,
-      allergy,
-      now,
-      record.values.confirmationSentAt || '',
-      record.values.reminder7SentAt || '',
-      record.values.reminder1SentAt || '',
-      now,
-      message,
-      record.values.thanksSentAt || '',
-      record.values.invitationMessage || ''
-    ]]);
-
-    sendConfirmationEmail_({
-      to: email,
-      name: name,
-      ceremonyAttendance: ceremonyAttendance,
-      receptionAttendance: receptionAttendance,
-      allergy: allergy,
-      message: message,
-      invitationUrl: invitationUrl
-    });
-
-    const afterMail = new Date();
-    sheet.getRange(record.rowNumber, COL.confirmationSentAt).setValue(afterMail);
-    sheet.getRange(record.rowNumber, COL.updatedAt).setValue(afterMail);
-
+    assertDedicatedExecutionAccount_();
+    if (allergyDetails.length > 2000 || message.length > 4000) throw new Error('入力内容が長すぎます内容を短くしてお試しください');
+    const previous = record.values;
+    // A completed, identical answer is a retry, even when the first response was lost.
+    const duplicate = Boolean(previous.submittedAt) &&
+      [previous.name, previous.email, previous.ceremony, previous.reception, previous.allergy, previous.message || '']
+        .every((value, i) => String(value || '') === [name, email, ceremonyAttendance, receptionAttendance, allergy, message][i]);
+    let emailSent = duplicate && Boolean(previous.confirmationSentAt);
+    if (!duplicate) {
+      const now = new Date();
+      // A:N only; preserve independently managed payment and manual-operation columns.
+      sheet.getRange(record.rowNumber, 1, 1, COL.invitationMessage).setValues([[
+        storedGuestId, sheetLiteral_(name), sheetLiteral_(email), ceremonyAttendance,
+        receptionAttendance, sheetLiteral_(allergy), now, '',
+        previous.reminder7SentAt || '', previous.reminder1SentAt || '', now,
+        sheetLiteral_(message), previous.thanksSentAt || '', sheetLiteral_(previous.invitationMessage || '')
+      ]]);
+      SpreadsheetApp.flush();
+      let attempted = false;
+      try {
+        assertConfirmationEmailReady_(email);
+        setConfirmationDelivery_(storedGuestId, now, 'sending');
+        attempted = true;
+        sendConfirmationEmail_({to: email, name, ceremonyAttendance, receptionAttendance,
+          allergy, message, invitationUrl: getInvitationUrl_()});
+        const afterMail = new Date();
+        sheet.getRange(record.rowNumber, COL.confirmationSentAt).setValue(afterMail);
+        sheet.getRange(record.rowNumber, COL.updatedAt).setValue(afterMail);
+        SpreadsheetApp.flush();
+        emailSent = true;
+        setConfirmationDelivery_(storedGuestId, now, 'sent');
+      } catch (error) {
+        console.error('回答は保存済み。確認メール: ' + String(error.message || error));
+        try { setConfirmationDelivery_(storedGuestId, now, attempted ? 'unknown' : 'unsent'); }
+        catch (stateError) { console.error(String(stateError)); }
+      }
+    }
+    // Vote-state retrieval must not turn a saved RSVP into a failed submission.
+    let prediction = null;
+    if (receptionAttendance === '出席') {
+      try { prediction = buildPredictionState_(storedGuestId); }
+      catch (error) { console.error('投票情報の取得失敗: ' + String(error)); }
+    }
     return {
-      ok: true,
-      completed: true,
+      ok: true, completed: true, emailSent: Boolean(emailSent), duplicate,
       attending: isAttending_(ceremonyAttendance, receptionAttendance),
-      receptionAttending: receptionAttendance === '出席',
-      displayName: name,
-      invitationMessage: record.values.invitationMessage || '',
-      goshugiPayCompleted: record.values.goshugiPay === '振込完了',
-      prediction: receptionAttendance === '出席' ? buildPredictionState_(storedGuestId) : null
+      receptionAttending: receptionAttendance === '出席', displayName: name,
+      invitationMessage: previous.invitationMessage || '',
+      goshugiPayCompleted: previous.goshugiPay === '振込完了', prediction
     };
   } finally {
     lock.releaseLock();
@@ -355,7 +359,7 @@ function submitPrediction_(params) {
     const rowNumber = Math.max(predictionSheet.getLastRow() + 1, 2);
     predictionSheet.getRange(rowNumber, 1, 1, PREDICTION_HEADERS.length).setValues([[
       storedGuestId,
-      guestRecord.values.name || 'ゲスト',
+      sheetLiteral_(guestRecord.values.name || 'ゲスト'),
       question.id,
       option,
       new Date()
@@ -396,7 +400,7 @@ function submitPredictions_(params) {
       const matches = answers.filter(answer => answer && answer.questionId === question.id);
       if (matches.length !== 1 || !question.options.includes(matches[0].option)) throw new Error('選択肢を確認してください');
       if (!votes.some(vote => vote.questionId === question.id)) rows.push([
-        guest.values.id, guest.values.name || 'ゲスト', question.id, matches[0].option, now
+        guest.values.id, sheetLiteral_(guest.values.name || 'ゲスト'), question.id, matches[0].option, now
       ]);
     });
     if (rows.length) {
@@ -801,41 +805,8 @@ function testReminder1Day() {
 }
 
 function sendReminderEmailsByDays_(daysBefore, isTest) {
-  const sheet = getMainSheet_();
-  ensureHeaders_(sheet);
-  const records = readRecords_(sheet);
-  const sentColumn = daysBefore === 7 ? COL.reminder7SentAt : COL.reminder1SentAt;
-  const sentKey = daysBefore === 7 ? 'reminder7SentAt' : 'reminder1SentAt';
-  let sentCount = 0;
-
-  records.forEach(record => {
-    const v = record.values;
-    if (!isCompleted_(v)) return;
-    if (!isValidEmail_(v.email)) return;
-    if (!isAttending_(v.ceremony, v.reception)) return;
-    if (!isTest && v[sentKey]) return;
-
-    if (sentCount > 0) waitBatchEmailInterval_();
-    sendReminderEmail_({
-      to: v.email,
-      name: v.name || 'ゲスト',
-      ceremonyAttendance: v.ceremony,
-      receptionAttendance: v.reception,
-      allergy: v.allergy || '',
-      daysBefore: daysBefore,
-      invitationUrl: getInvitationUrl_()
-    });
-
-    if (!isTest) {
-      const now = new Date();
-      sheet.getRange(record.rowNumber, sentColumn).setValue(now);
-      sheet.getRange(record.rowNumber, COL.updatedAt).setValue(now);
-    }
-    sentCount++;
-  });
-
-  Logger.log(`${daysBefore}日前リマインド送信数: ${sentCount}`);
-  return sentCount;
+  if (![7, 1].includes(daysBefore)) throw new Error('リマインド日数を確認してください');
+  return runScheduledMailBatch_(daysBefore === 7 ? 'reminder7' : 'reminder1', Boolean(isTest));
 }
 
 function sendAfterReceptionThanksEmails() {
@@ -1035,41 +1006,127 @@ function sendPendingGiftReportNotifications() {
 }
 
 function sendAfterReceptionThanksEmails_(isTest) {
-  const now = new Date();
-  if (!isTest && now.getTime() < new Date(APP_CONFIG.receptionEndIso).getTime()) {
+  if (!isTest && new Date().getTime() < new Date(APP_CONFIG.receptionEndIso).getTime()) {
     Logger.log('Thanks mail skipped. Reception has not ended yet.');
     return 0;
   }
+  return runScheduledMailBatch_('thanks', Boolean(isTest));
+}
 
-  const sheet = getMainSheet_();
-  ensureHeaders_(sheet);
-  const records = readRecords_(sheet);
-  let sentCount = 0;
+// User input must remain literal text, including when copied into another sheet.
+function sheetLiteral_(value) {
+  const text = String(value == null ? '' : value);
+  return /^[=+@-]/.test(text) ? "'" + text : text;
+}
 
-  records.forEach(record => {
-    const v = record.values;
-    if (!isCompleted_(v)) return;
-    if (!isValidEmail_(v.email)) return;
-    if (!isAttending_(v.ceremony, v.reception)) return;
-    if (!isTest && v.thanksSentAt) return;
+function setConfirmationDelivery_(id, submittedAt, state) {
+  PropertiesService.getScriptProperties().setProperty('confirmation:' + id,
+    JSON.stringify({ submittedAt: new Date(submittedAt).getTime(), state }));
+}
 
-    if (sentCount > 0) waitBatchEmailInterval_();
-    sendAfterReceptionThanksEmail_({
-      to: v.email,
-      name: v.name || 'ゲスト',
-      invitationUrl: getInvitationUrl_()
-    });
+function confirmationDeliveryNeedsReview_(values) {
+  const raw = PropertiesService.getScriptProperties().getProperty('confirmation:' + values.id);
+  if (!raw) return false;
+  const saved = JSON.parse(raw);
+  return saved.submittedAt === new Date(values.submittedAt).getTime() &&
+    ['sending', 'unknown', 'sent'].includes(saved.state);
+}
 
-    if (!isTest) {
-      const sentAt = new Date();
-      sheet.getRange(record.rowNumber, COL.thanksSentAt).setValue(sentAt);
-      sheet.getRange(record.rowNumber, COL.updatedAt).setValue(sentAt);
+function scheduledMailSpec_(kind) {
+  const specs = {
+    reminder7: {column: COL.reminder7SentAt, field: 'reminder7SentAt', days: 7},
+    reminder1: {column: COL.reminder1SentAt, field: 'reminder1SentAt', days: 1},
+    thanks: {column: COL.thanksSentAt, field: 'thanksSentAt'}
+  };
+  if (!specs[kind]) throw new Error('メール種別が不正です');
+  return specs[kind];
+}
+
+function mailRecipientCost_(to) {
+  return 1 + (APP_CONFIG.bccEmail && APP_CONFIG.bccEmail.toLowerCase() !== String(to).toLowerCase() ? 1 : 0);
+}
+
+function scheduledMailEligible_(v) {
+  return isCompleted_(v) && isValidEmail_(v.email) && isAttending_(v.ceremony, v.reception);
+}
+
+// Shared lock and a durable per-guest ledger prevent overlapping triggers and ambiguous retries.
+// Editor-only test mode redirects every recipient to the dedicated mailbox and never stamps sheets.
+function runScheduledMailBatch_(kind, preview, fixtureRecords) {
+  assertDedicatedExecutionAccount_();
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) { Logger.log('他の送信処理中のためスキップ'); return 0; }
+  try {
+    const spec = scheduledMailSpec_(kind);
+    const sheet = fixtureRecords ? null : getMainSheet_();
+    const records = fixtureRecords || readRecords_(sheet);
+    const properties = PropertiesService.getScriptProperties();
+    const seen = new Set();
+    const duplicates = new Set();
+    records.forEach(r => { if (seen.has(r.values.id)) duplicates.add(r.values.id); seen.add(r.values.id); });
+    let sent = 0, budget = MailApp.getRemainingDailyQuota();
+    const started = Date.now();
+    for (const record of records) {
+      const v = record.values;
+      if (!v.id || duplicates.has(v.id) || !scheduledMailEligible_(v) || (!preview && v[spec.field])) continue;
+      if (Date.now() - started > 240000) { Logger.log('実行時間上限に備えて中断。残りは未送信'); break; }
+      const key = 'batch:' + (preview ? 'preview-20261206:' : '') + kind + ':' + APP_CONFIG.weddingDateYmd + ':' + v.id;
+      if (properties.getProperty(key)) { Logger.log('記録済みまたは要確認のためスキップ: ' + key); continue; }
+      const to = preview ? APP_CONFIG.senderEmail : v.email;
+      const cost = mailRecipientCost_(to);
+      if (budget < cost || MailApp.getRemainingDailyQuota() < cost) { Logger.log('送信枠不足。残りは未送信'); break; }
+      if (sent) waitBatchEmailInterval_();
+      properties.setProperty(key, 'sending');
+      try {
+        const data = {to, name: preview ? '一斉送信確認用 ' + (sent + 1) : v.name || 'ゲスト',
+          ceremonyAttendance: v.ceremony, receptionAttendance: v.reception,
+          allergy: preview ? 'なし' : v.allergy || '', invitationUrl: getInvitationUrl_(), daysBefore: spec.days};
+        budget -= cost;
+        if (kind === 'thanks') sendAfterReceptionThanksEmail_(data);
+        else sendReminderEmail_(data);
+        properties.setProperty(key, 'sent');
+        sent++;
+        if (!preview) {
+          const now = new Date();
+          sheet.getRange(record.rowNumber, spec.column).setValue(now);
+          sheet.getRange(record.rowNumber, COL.updatedAt).setValue(now);
+          SpreadsheetApp.flush();
+        }
+      } catch (error) {
+        // Never automatically retry an uncertain send; continue with other eligible guests.
+        if (properties.getProperty(key) !== 'sent') properties.setProperty(key, 'unknown');
+        console.error('一斉送信の要確認: ' + key + ' / ' + String(error));
+      }
     }
-    sentCount++;
-  });
+    Logger.log(JSON.stringify({kind, preview, sent, duplicateIds: duplicates.size, remainingQuota: MailApp.getRemainingDailyQuota()}));
+    return sent;
+  } finally { lock.releaseLock(); }
+}
 
-  Logger.log(`参加ありがとうメール送信数: ${sentCount}`);
-  return sentCount;
+function verifyBulkEmailReadiness() {
+  assertDedicatedExecutionAccount_();
+  const records = readRecords_(getMainSheet_());
+  const eligible = records.filter(r => scheduledMailEligible_(r.values));
+  const result = {remainingQuota: MailApp.getRemainingDailyQuota(),
+    eligibleGuests: eligible.length, recipientsIncludingBcc: eligible.reduce((n,r) => n + mailRecipientCost_(r.values.email),0),
+    triggers: ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction()),
+    pending: {}, ledger: {sent:0, sending:0, unknown:0}};
+  for (const kind of ['reminder7','reminder1','thanks']) {
+    const spec = scheduledMailSpec_(kind);
+    result.pending[kind] = eligible.filter(r => !r.values[spec.field]).length;
+  }
+  const ledger = PropertiesService.getScriptProperties().getProperties();
+  Object.keys(ledger).filter(k => k.startsWith('batch:') && !k.startsWith('batch:preview-')).forEach(k => {
+    if (Object.prototype.hasOwnProperty.call(result.ledger,ledger[k])) result.ledger[ledger[k]]++;
+  });
+  Logger.log(JSON.stringify(result));
+  return result;
+}
+
+function sendBulkEmailSmokeTest() {
+  const records = [1,2,3].map(i => ({rowNumber:0,values:{id:'smoke-' + i,
+    name:'確認用',email:APP_CONFIG.senderEmail,ceremony:'出席',reception:'出席',allergy:'なし'}}));
+  return runScheduledMailBatch_('thanks', true, records);
 }
 
 function sendConfirmationEmail_(data) {

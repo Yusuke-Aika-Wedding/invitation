@@ -902,6 +902,7 @@
   function renderMessage(status, options = {}) {
     latestStatus = {
       completed: Boolean(status && status.completed),
+      emailSent: status?.emailSent === undefined ? latestStatus.emailSent : Boolean(status.emailSent),
       attending: Boolean(status && status.attending),
       receptionAttending: Boolean(status && status.receptionAttending)
         || String((status && status.receptionAttendance) || '').trim() === '出席',
@@ -1565,7 +1566,8 @@
       const text = els.thanks.querySelector('p');
       if (title) title.textContent = 'ご回答ありがとうございました！';
       if (text) {
-        text.textContent = rsvp.text;
+        text.textContent = rsvp.text + (latestStatus.emailSent === false
+          ? '\n\n回答は保存されていますが\n確認メールの送信を確認できませんでした\n再回答は不要です 新郎新婦にご連絡ください' : '');
       }
     }
   }
@@ -2244,6 +2246,7 @@
         document.body.dataset.defaultName = displayName;
         renderMessage({
           completed: true,
+          emailSent: result.emailSent,
           attending: Boolean(result.attending),
           receptionAttending: Boolean(result.receptionAttending) || payload.receptionAttendance === '出席',
           invitationMessage: String(result.invitationMessage || latestStatus.invitationMessage || '').trim(),
@@ -2251,7 +2254,7 @@
           prediction: result.prediction || null
         });
         refreshLastPuzzle();
-        setStatus('ご回答ありがとうございました確認メールをご確認ください', 'success');
+        setStatus(result.emailSent === false ? '回答は保存されています 確認メールについては新郎新婦にご連絡ください' : 'ご回答ありがとうございました確認メールをご確認ください', 'success');
         const target = document.getElementById('rsvp');
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (error) {

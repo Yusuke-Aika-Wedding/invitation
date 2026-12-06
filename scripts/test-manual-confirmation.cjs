@@ -4,6 +4,7 @@ const assert = require('assert/strict');
 const path = require('path');
 let rows, sent, failSend, failStamp, quota, locked;
 const c = vm.createContext({Date, console,
+ PropertiesService:{getScriptProperties:()=>({getProperty:()=>null})},
  Session: {getEffectiveUser: () => ({getEmail: () => 'yusuke.aika.wedding@gmail.com'})},
  MailApp: {getRemainingDailyQuota: () => quota, sendEmail: mail => {sent.push(mail); if (failSend) throw Error('mail failure');}},
  SpreadsheetApp: {flush() {}},
