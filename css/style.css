@@ -1601,11 +1601,11 @@ textarea::placeholder { white-space: pre-wrap; }
 .train-chevron { flex-shrink: 0; color: var(--wine-dark); transition: transform .3s ease; }
 .train-details[open] .train-chevron { transform: rotate(180deg); }
 .train-toggle:focus-visible { outline: 2px solid var(--wine); outline-offset: 4px; }
-.train-panel-content { padding-top: 18px; }
+.train-panel-content { padding-top: 18px; container-type: inline-size; }
 /* One table keeps all companies on the same three column positions. */
 .train-gate-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .875rem; line-height: 1.7; letter-spacing: 0; }
-.train-route-column { width: 40px; }
-.train-gate-name { width: calc(39% - 40px); }
+.train-route-column { width: 52px; }
+.train-gate-name { width: calc(39% - 52px); }
 .train-gate-floor { width: 17%; }
 .train-gate-direction { width: 44%; }
 .train-gate-table th { text-align: left; }
@@ -1616,11 +1616,10 @@ textarea::placeholder { white-space: pre-wrap; }
 .train-gate-table tbody:first-of-type .train-company { padding-top: 0; }
 .train-company > span { display: flex; align-items: baseline; gap: 8px; padding-left: 8px; border-left: 3px solid var(--company-color); }
 .train-company b { color: var(--company-color); font-weight: 700; white-space: nowrap; }
-.train-company small { color: var(--muted); font-size: .75rem; font-weight: 400; letter-spacing: 0; }
 .train-gate-row > * { padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .train-gate-row th { font-weight: 600; }
 .train-gate-row .train-route-label { padding-right: 2px; color: var(--muted); font-size: .75rem; font-weight: 400; vertical-align: middle; overflow-wrap: normal; line-height: 1.5; }
-.train-route-label span { display: inline-block; }
+.train-route-label span { display: inline-block; white-space: nowrap; }
 .train-floor { display: inline-block; padding: 1px 5px; border-radius: 5px; background: rgba(181,139,93,.10); font-family: var(--number); font-size: .8rem; white-space: nowrap; }
 .venue-card .train-update-note { margin-top: 18px; font-size: .8rem; line-height: 1.9; text-align: center; text-wrap: balance; }
 @media (max-width: 374px) {
@@ -1628,7 +1627,17 @@ textarea::placeholder { white-space: pre-wrap; }
   .train-toggle { padding-inline: 12px; gap: 8px; }
   .train-company > span { gap: 5px; padding-left: 6px; }
   .train-gate-table .train-company { font-size: .875rem; }
-  .train-company small { font-size: .6875rem; }
+}
+/* Narrow cards put each Keio route above its gates, preserving full gate-name width. */
+@container (max-width: 360px) {
+  .train-gate-table { display: grid; grid-template-columns: 39% 17% 44%; }
+  .train-gate-table colgroup { display: none; }
+  .train-gate-table tbody, .train-gate-table tbody tr { display: contents; }
+  .train-gate-table .train-company { grid-column: 1 / -1; }
+  .train-gate-row > th { grid-column: 1; }
+  .train-gate-row > td:nth-last-child(2) { grid-column: 2; }
+  .train-gate-row > td:last-child { grid-column: 3; }
+  .train-gate-row .train-route-label { grid-column: 1 / -1; padding: 6px 0 0; border-bottom: 0; }
 }
 @media (min-width: 821px) {
   .section:has(.train-guide) { overflow: clip; }
