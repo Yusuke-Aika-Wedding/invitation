@@ -1604,23 +1604,31 @@ textarea::placeholder { white-space: pre-wrap; }
 .train-panel-content { padding-top: 18px; }
 /* One table keeps all companies on the same three column positions. */
 .train-gate-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .875rem; line-height: 1.7; letter-spacing: 0; }
-.train-gate-name { width: 39%; }
+.train-route-column { width: 40px; }
+.train-gate-name { width: calc(39% - 40px); }
 .train-gate-floor { width: 17%; }
 .train-gate-direction { width: 44%; }
 .train-gate-table th { text-align: left; }
-.train-gate-table thead th { padding-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .75rem; font-weight: 400; }
-.train-gate-table tr > :nth-child(2) { text-align: center; }
-.train-gate-table tr > :nth-child(3) { text-align: right; }
-.train-gate-table .train-company { padding: 18px 0 2px; font-size: .95rem; font-weight: 600; }
-.train-company > span { display: block; padding-left: 10px; border-left: 3px solid var(--company-color); }
-.train-gate-table .train-route { padding: 4px 0 3px 13px; color: var(--muted); font-size: .75rem; font-weight: 400; }
-.train-gate-row > * { padding: 9px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.train-column-headings { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.train-gate-row > td:nth-last-child(2) { text-align: center; }
+.train-gate-row > td:last-child { text-align: right; }
+.train-gate-table .train-company { padding: 16px 0 3px; font-size: .95rem; font-weight: 700; }
+.train-gate-table tbody:first-of-type .train-company { padding-top: 0; }
+.train-company > span { display: flex; align-items: baseline; gap: 8px; padding-left: 8px; border-left: 3px solid var(--company-color); }
+.train-company b { color: var(--company-color); font-weight: 700; white-space: nowrap; }
+.train-company small { color: var(--muted); font-size: .75rem; font-weight: 400; letter-spacing: 0; }
+.train-gate-row > * { padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .train-gate-row th { font-weight: 600; }
+.train-gate-row .train-route-label { padding-right: 2px; color: var(--muted); font-size: .75rem; font-weight: 400; vertical-align: middle; overflow-wrap: normal; line-height: 1.5; }
+.train-route-label span { display: inline-block; }
 .train-floor { display: inline-block; padding: 1px 5px; border-radius: 5px; background: rgba(181,139,93,.10); font-family: var(--number); font-size: .8rem; white-space: nowrap; }
 .venue-card .train-update-note { margin-top: 18px; font-size: .8rem; line-height: 1.9; text-align: center; text-wrap: balance; }
 @media (max-width: 374px) {
   .venue-layout .venue-card { padding-inline: 14px; }
   .train-toggle { padding-inline: 12px; gap: 8px; }
+  .train-company > span { gap: 5px; padding-left: 6px; }
+  .train-gate-table .train-company { font-size: .875rem; }
+  .train-company small { font-size: .6875rem; }
 }
 @media (min-width: 821px) {
   .section:has(.train-guide) { overflow: clip; }
