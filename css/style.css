@@ -1598,7 +1598,7 @@ textarea::placeholder { white-space: pre-wrap; }
 .train-stations > div { display: grid; grid-template-columns: 38% 62%; padding: 8px 5px; border-bottom: 1px solid var(--line); }
 .train-stations dt { font-weight: 600; }
 .train-station-with-line { line-height: 1.35; }
-.train-station-with-line small { display: block; font-size: .8em; font-weight: 400; color: #686462; white-space: nowrap; }
+.train-station-with-line small { display: block; font-size: .75em; font-weight: 400; color: #686462; white-space: nowrap; }
 .train-station-with-line + dd { align-self: center; }
 .train-stations dd { display: grid; grid-template-columns: 1fr 5.5em; margin: 0; }
 .train-stations dd strong { font-weight: 400; white-space: nowrap; }
