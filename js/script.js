@@ -1666,7 +1666,7 @@
     const instructions = document.getElementById('predictionInstructions');
     if (instructions) instructions.hidden = closed;
     const deadline = document.getElementById('predictionDeadline');
-    if (deadline) deadline.textContent = closed ? '回答は締め切りました' : '回答締め切り：2027年1月31日(日)';
+    if (deadline) deadline.textContent = closed ? '回答は締め切りました' : '投票締め切り：2027年1月31日(日)';
     els.predictionSection.querySelector('.prediction-introduction').hidden = published;
     const questions = prediction && Array.isArray(prediction.questions)
       ? prediction.questions

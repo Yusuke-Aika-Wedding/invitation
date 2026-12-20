@@ -48,7 +48,7 @@ const source=fs.readFileSync('js/script.js','utf8');
 vm.runInContext(source.slice(source.indexOf('  function renderOnlineGift('),source.indexOf('  function renderGiftInformation(')),c);
 vm.runInContext(source.slice(source.indexOf('  function predictionQuestionText('),source.indexOf('  function setPredictionCardStatus(')),c);
 const state={closed:false,published:false,closesAt:'2027-02-01T00:00:00+09:00',questions:[{id:'SONG',voted:false,options:q.options.map(label=>({label,percent:0}))}]};
-c.renderPrediction(true,state);assert.equal(deadline.textContent,'回答締め切り：2027年1月31日(日)');assert.ok(list.children.some(e=>e.tag==='button'));
+c.renderPrediction(true,state);assert.equal(deadline.textContent,'投票締め切り：2027年1月31日(日)');assert.ok(list.children.some(e=>e.tag==='button'));
 c.countdownServerTime=Date.parse('2027-02-01T00:00:00+09:00');c.renderPrediction(true,state);assert.equal(deadline.textContent,'回答は締め切りました');assert.equal(rule.hidden,false);assert.equal(list.children.some(e=>e.tag==='button'),false);assert.ok(list.children[0].children[0].children.every(e=>e.disabled));
 state.questions[0].voted=true;c.renderPrediction(true,state);assert.equal(rule.hidden,false);
 state.published=true;state.questions[0].winner=q.options[0];c.renderPrediction(true,state);assert.ok(list.textContent.includes('が選ばれました！！'));assert.equal(deadline.textContent,'回答は締め切りました');
