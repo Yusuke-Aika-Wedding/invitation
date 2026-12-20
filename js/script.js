@@ -288,6 +288,7 @@
         receptionAttending: Boolean(result.receptionAttending) || result.receptionAttendance === '出席',
         invitationMessage: String(result.invitationMessage || '').trim(),
         goshugiPayCompleted: Boolean(result.goshugiPayCompleted),
+        goshugiPayHidden: Boolean(result.goshugiPayHidden),
         dearGuest: result.dearGuest || null,
         prediction: result.prediction || null
       };
@@ -384,7 +385,7 @@
         }).format(new Date(countdownStart)) + ' まで';
       }
       updateCountdown();
-      if (result.dearGuest) renderMessage({ ...latestStatus, dearGuest: result.dearGuest, invitationMessage: result.invitationMessage, goshugiPayCompleted: result.goshugiPayCompleted }, { messageOnly: true });
+      if (result.dearGuest) renderMessage({ ...latestStatus, dearGuest: result.dearGuest, invitationMessage: result.invitationMessage, goshugiPayCompleted: result.goshugiPayCompleted, goshugiPayHidden: result.goshugiPayHidden }, { messageOnly: true });
       if (result.prediction && !predictionSubmitting) {
         latestStatus.prediction = result.prediction;
         renderPrediction(latestStatus.completed && latestStatus.receptionAttending, result.prediction);
@@ -525,7 +526,7 @@
     guestId = '';
     thanksEntry = null;
     thanksEntryRequiresId = false;
-    latestStatus = { completed: false, attending: false, receptionAttending: false, invitationMessage: '', goshugiPayCompleted: false, dearGuest: null, prediction: null };
+    latestStatus = { completed: false, attending: false, receptionAttending: false, invitationMessage: '', goshugiPayCompleted: false, goshugiPayHidden: false, dearGuest: null, prediction: null };
     unverifiedSubmission = null;
     predictionSelections.clear();
     viewedPuzzles.clear();
@@ -908,6 +909,7 @@
         || String((status && status.receptionAttendance) || '').trim() === '出席',
       invitationMessage: String(status && status.invitationMessage !== undefined ? status.invitationMessage : latestStatus.invitationMessage || '').trim(),
       goshugiPayCompleted: status?.goshugiPayCompleted === undefined ? Boolean(latestStatus.goshugiPayCompleted) : Boolean(status.goshugiPayCompleted),
+      goshugiPayHidden: Boolean(status?.goshugiPayHidden ?? latestStatus.goshugiPayHidden),
       dearGuest: (status && status.dearGuest) || latestStatus.dearGuest || null,
       prediction: (status && status.prediction) || latestStatus.prediction || null
     };
@@ -961,7 +963,7 @@
   function renderOnlineGift() {
     const section = document.getElementById('onlineGift');
     if (!section) return;
-    section.classList.toggle('is-hidden', !(anonymousMode || (latestStatus.completed && latestStatus.attending && latestStatus.dearGuest?.phase !== 'after')));
+    section.classList.toggle('is-hidden', !anonymousMode && (latestStatus.goshugiPayHidden || !latestStatus.completed || !latestStatus.attending || latestStatus.dearGuest?.phase === 'after'));
     const note = section.querySelector('.section-note');
     if (!note.dataset.originalHtml) note.dataset.originalHtml = note.innerHTML;
     if (!anonymousMode && latestStatus.goshugiPayCompleted) {
@@ -2251,6 +2253,7 @@
           receptionAttending: Boolean(result.receptionAttending) || payload.receptionAttendance === '出席',
           invitationMessage: String(result.invitationMessage || latestStatus.invitationMessage || '').trim(),
           goshugiPayCompleted: Boolean(result.goshugiPayCompleted),
+          goshugiPayHidden: Boolean(result.goshugiPayHidden),
           prediction: result.prediction || null
         });
         refreshLastPuzzle();

@@ -35,6 +35,20 @@ c.assertDedicatedExecutionAccount_=()=>{};c.setConfirmationDelivery_=()=>{};c.en
 c.findGuestRecord_=()=>({rowNumber:2,values:{id:'fixture',goshugiPay:'振込完了'}});
 const response=c.submitResponse_({guestId:'fixture',name:'Fixture',email:'fixture@example.com',ceremonyAttendance:'出席',receptionAttendance:'欠席',allergyChoice:'なし'});
 assert.equal(writtenWidth,14);assert.equal(response.goshugiPayCompleted,true);
+assert.equal(response.goshugiPayHidden,false);
+c.findGuestRecord_=()=>({rowNumber:2,values:{id:'fixture',goshugiPay:'非表示'}});
+const hiddenResponse=c.submitResponse_({guestId:'fixture',name:'Fixture',email:'fixture@example.com',ceremonyAttendance:'出席',receptionAttendance:'欠席',allergyChoice:'なし'});
+assert.equal(hiddenResponse.goshugiPayHidden,true);
+assert.equal(hiddenResponse.goshugiPayCompleted,false);
+c.getDearGuestState_=()=>({phase:'early'});
+c.getThanksVisitState_=()=>({hintCount:0});
+for(const goshugiPay of ['', '振込完了', '非表示']){
+  c.findGuestRecord_=()=>({rowNumber:2,values:{id:'fixture',goshugiPay}});
+  for(const state of [c.getStatus_('fixture'),c.getLastPuzzle_('fixture')]){
+    assert.equal(state.goshugiPayHidden,goshugiPay==='非表示');
+    assert.equal(state.goshugiPayCompleted,goshugiPay==='振込完了');
+  }
+}
 class Element {
  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.hidden=false;this.disabled=false;this.attrs={};this.classes=new Set();this.classList={contains:n=>this.classes.has(n),toggle:(n,v)=>v?this.classes.add(n):this.classes.delete(n),remove:n=>this.classes.delete(n)};}
  setAttribute(k,v){this.attrs[k]=v} append(...kids){this.children.push(...kids)} replaceChildren(...kids){this.children=kids}
@@ -53,7 +67,9 @@ c.countdownServerTime=Date.parse('2027-02-01T00:00:00+09:00');c.renderPrediction
 state.questions[0].voted=true;c.renderPrediction(true,state);assert.equal(rule.hidden,false);
 state.published=true;state.questions[0].winner=q.options[0];c.renderPrediction(true,state);assert.ok(list.textContent.includes('が選ばれました！！'));assert.equal(deadline.textContent,'回答は締め切りました');
 c.renderOnlineGift();assert.equal(link.hidden,false);c.latestStatus.goshugiPayCompleted=true;c.renderOnlineGift();assert.equal(link.hidden,true);assert.equal(note.textContent,'オンラインご祝儀のご利用誠にありがとうございました');assert.equal(note.children[1].tag,'br');c.latestStatus.goshugiPayCompleted=false;c.renderOnlineGift();assert.equal(note.innerHTML,'original');assert.equal(link.hidden,false);
+c.latestStatus.goshugiPayHidden=true;c.renderOnlineGift();assert.ok(gift.classes.has('is-hidden'));
+c.latestStatus.goshugiPayHidden=false;c.renderOnlineGift();assert.ok(!gift.classes.has('is-hidden'));
 c.latestStatus.dearGuest.phase='after';c.renderOnlineGift();assert.ok(gift.classes.has('is-hidden'));
-console.log('PASS JST deadline boundaries, single/batch rejection, duplicate safety, O-column preservation, attendance email branches, closed UI and paid/unpaid UI');
+console.log('PASS JST deadline boundaries, single/batch rejection, duplicate safety, O-column preservation, attendance email branches, closed UI and paid/unpaid/hidden UI');
 
-c.anonymousMode=true;c.latestStatus.goshugiPayCompleted=true;c.renderOnlineGift();assert.equal(gift.classes.has('is-hidden'),false);assert.equal(link.hidden,false);assert.equal(note.innerHTML,'original');
+c.anonymousMode=true;c.latestStatus.goshugiPayHidden=true;c.latestStatus.goshugiPayCompleted=true;c.renderOnlineGift();assert.equal(gift.classes.has('is-hidden'),false);assert.equal(link.hidden,false);assert.equal(note.innerHTML,'original');

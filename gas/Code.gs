@@ -219,7 +219,7 @@ function getStatus_(guestIdRaw) {
     allergy: values.allergy || '',
     message: values.message || '',
     invitationMessage: values.invitationMessage || '',
-    goshugiPayCompleted: values.goshugiPay === '振込完了',
+    goshugiPayCompleted: values.goshugiPay === '振込完了', goshugiPayHidden: values.goshugiPay === '非表示',
     prediction: completed && normalizeAttendance_(values.reception) === '出席'
       ? buildPredictionState_(values.id)
       : null,
@@ -311,7 +311,7 @@ function submitResponse_(params) {
       attending: isAttending_(ceremonyAttendance, receptionAttendance),
       receptionAttending: receptionAttendance === '出席', displayName: name,
       invitationMessage: previous.invitationMessage || '',
-      goshugiPayCompleted: previous.goshugiPay === '振込完了', prediction
+      goshugiPayCompleted: previous.goshugiPay === '振込完了', goshugiPayHidden: previous.goshugiPay === '非表示', prediction
     };
   } finally {
     lock.releaseLock();
@@ -1505,7 +1505,7 @@ function ensureHeaders_(sheet) {
 
 function setupGoshugiPayColumn_(sheet) {
   const validation = SpreadsheetApp.newDataValidation()
-    .requireValueInList(['振込完了'], true).setAllowInvalid(false).build();
+    .requireValueInList(['振込完了', '非表示'], true).setAllowInvalid(false).build();
   sheet.getRange(2, COL.goshugiPay, Math.max(sheet.getMaxRows() - 1, 1), 1).setDataValidation(validation);
 }
 
