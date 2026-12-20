@@ -1580,64 +1580,99 @@ textarea::placeholder { white-space: pre-wrap; }
 .venue-link-note span { white-space: nowrap; }
 
 /* Venue / By Train: scoped to preserve the invitation's other controls. */
-.train-guide { width: 100%; min-width: 0; margin: 28px 0 22px; padding-top: 24px; border-top: 1px solid var(--line); text-align: left; font-size: 1rem; letter-spacing: .025em; }
-.train-guide h4 { margin: 0 0 20px; text-align: center; font-size: 1rem; font-weight: 500; }
+.train-guide {
+  width: 100%;
+  min-width: 0;
+  margin: 28px 0 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  text-align: left;
+  letter-spacing: 0;
+  container-type: inline-size;
+}
+.train-guide h4 { margin: 0 0 12px; text-align: center; font-size: 1rem; font-weight: 500; }
 .train-guide h4 > span { display: block; }
-.train-kicker { color: var(--gold); font-family: var(--script); font-size: 2.4rem; line-height: 1.25; letter-spacing: 0; }
-.train-stations { margin: 0; font-size: clamp(.75rem, 3.2vw, .95rem); letter-spacing: 0; }
-.train-stations > div { display: grid; grid-template-columns: 1fr; gap: 3px; }
-.train-stations > div + div { margin-top: 14px; }
-.train-stations dt { color: var(--ink); font-weight: 600; }
-.train-stations dd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px .7em; margin: 0; color: var(--muted); }
-.train-stations dd > * { white-space: nowrap; }
-.train-stations dd strong { color: var(--wine-dark); font-size: inherit; font-weight: 500; }
+.train-kicker { margin-bottom: 4px; color: var(--gold); font-family: var(--script); font-size: 2.75rem; line-height: 1.25; }
+.train-stations { margin: 0; font-size: .875rem; }
+.train-stations > div { display: grid; grid-template-columns: 38% 62%; padding: 8px 5px; border-bottom: 1px solid var(--line); }
+.train-stations dt { font-weight: 600; }
+.train-stations dd { display: grid; grid-template-columns: 1fr 5.5em; margin: 0; }
+.train-stations dd strong { font-weight: 400; white-space: nowrap; }
 .train-stations .number-font { font: inherit; }
-.venue-card .train-station-note { margin-top: 12px; font-size: .875rem; text-align: center; }
-.train-toggle { display: flex; width: 100%; min-height: 76px; margin-top: 24px; padding: 16px; align-items: center; justify-content: space-between; gap: 12px; color: var(--ink); border: 1px solid var(--line); border-radius: 14px; background: rgba(181,139,93,.07); font: inherit; text-align: left; cursor: pointer; }
-.train-toggle { list-style: none; }
+.venue-card .train-station-note, .venue-card .train-update-note {
+  margin-top: 9px;
+  font-size: .78rem;
+  line-height: 1.7;
+  font-weight: 400;
+  text-align: center;
+  text-wrap: balance;
+}
+.train-station-note span, .train-toggle strong > span { display: inline-block; }
+.train-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 26px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f5ece2;
+  font-size: .9375rem;
+  line-height: 1.6;
+  word-spacing: .7em;
+  list-style: none;
+  cursor: pointer;
+}
 .train-toggle::-webkit-details-marker { display: none; }
-.train-toggle strong { display: block; font-size: clamp(.8rem, 3.2vw, .95rem); font-weight: 600; line-height: 1.6; }
-.train-toggle strong > span { display: inline-block; }
-.train-chevron { flex-shrink: 0; color: var(--wine-dark); transition: transform .3s ease; }
+.train-toggle strong { font-weight: 600; }
+.train-chevron { flex-shrink: 0; transition: transform .3s ease; }
 .train-details[open] .train-chevron { transform: rotate(180deg); }
-.train-toggle:focus-visible { outline: 2px solid var(--wine); outline-offset: 4px; }
-.train-panel-content { padding-top: 18px; container-type: inline-size; }
-/* One table keeps all companies on the same three column positions. */
-.train-gate-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .875rem; line-height: 1.7; letter-spacing: 0; }
-.train-route-column { width: 52px; }
-.train-gate-name { width: calc(39% - 52px); }
-.train-gate-floor { width: 17%; }
-.train-gate-direction { width: 44%; }
-.train-gate-table th { text-align: left; }
-.train-column-headings { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.train-gate-row > td:nth-last-child(2) { text-align: center; }
-.train-gate-row > td:last-child { text-align: right; }
-.train-gate-table .train-company { padding: 16px 0 3px; font-size: .95rem; font-weight: 700; }
-.train-gate-table tbody:first-of-type .train-company { padding-top: 0; }
-.train-company > span { display: flex; align-items: baseline; gap: 8px; padding-left: 8px; border-left: 3px solid var(--company-color); }
-.train-company b { color: var(--company-color); font-weight: 700; white-space: nowrap; }
-.train-gate-row > * { padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-.train-gate-row th { font-weight: 600; }
-.train-gate-row .train-route-label { padding-right: 2px; color: var(--muted); font-size: .75rem; font-weight: 400; vertical-align: middle; overflow-wrap: normal; line-height: 1.5; }
-.train-route-label span { display: inline-block; white-space: nowrap; }
-.train-floor { display: inline-block; padding: 1px 5px; border-radius: 5px; background: rgba(181,139,93,.10); font-family: var(--number); font-size: .8rem; white-space: nowrap; }
-.venue-card .train-update-note { margin-top: 18px; font-size: .8rem; line-height: 1.9; text-align: center; text-wrap: balance; }
+.train-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.train-route-title { display: flex; align-items: center; gap: 8%; margin: 20px 0 6px; font-size: .9375rem; color: #895b31; }
+.train-route-title::before, .train-route-title::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.train-gate-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .8125rem; line-height: 1.6; }
+.train-route-column { width: 33.333%; }
+.train-gate-table th, .train-gate-table td { padding: 9px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.train-gate-table th { text-align: left; font-weight: 600; }
+.train-gate-table th span { display: flex; align-items: center; gap: 7px; }
+.train-gate-table th span::before { content: ""; flex: 0 0 3px; height: 17px; background: var(--route-color); }
+.train-gate-table td { font-size: .78125rem; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
+.train-gate-table td strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: .875rem; font-weight: 700; }
+.train-gate-table small { color: var(--muted); font-size: .8125em; font-weight: 400; white-space: nowrap; }
+.train-gate-table th[rowspan] + td { border-bottom: none; }
+.train-directions { margin-top: 12px; padding: 11px 6px; border-radius: 10px; background: #f9efe5; }
+.train-directions p { margin: 0; color: var(--ink); font-size: .825rem; line-height: 1.72; text-align: center; word-break: keep-all; }
+.train-directions strong { font-weight: 600; white-space: nowrap; }
+.train-directions p + p::before {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: 3px auto 10px;
+  border-right: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  transform: rotate(45deg);
+}
+.venue-card .train-update-note { margin-top: 14px; font-size: .75rem; }
+@media (max-width: 430px) {
+  .train-guide { width: calc(100% + 24px); }
+}
 @media (max-width: 374px) {
   .venue-layout .venue-card { padding-inline: 14px; }
-  .train-toggle { padding-inline: 12px; gap: 8px; }
-  .train-company > span { gap: 5px; padding-left: 6px; }
-  .train-gate-table .train-company { font-size: .875rem; }
+  .train-guide { width: calc(100% + 12px); }
 }
-/* Narrow cards put each Keio route above its gates, preserving full gate-name width. */
-@container (max-width: 360px) {
-  .train-gate-table { display: grid; grid-template-columns: 39% 17% 44%; }
-  .train-gate-table colgroup { display: none; }
-  .train-gate-table tbody, .train-gate-table tbody tr { display: contents; }
-  .train-gate-table .train-company { grid-column: 1 / -1; }
-  .train-gate-row > th { grid-column: 1; }
-  .train-gate-row > td:nth-last-child(2) { grid-column: 2; }
-  .train-gate-row > td:last-child { grid-column: 3; }
-  .train-gate-row .train-route-label { grid-column: 1 / -1; padding: 6px 0 0; border-bottom: 0; }
+@container (max-width: 285px) {
+  .train-toggle { padding-inline: 10px; word-spacing: .25em; font-size: .875rem; }
+  .train-stations, .train-gate-table td strong { font-size: .8125rem; }
+  .train-gate-table, .train-gate-table td, .train-directions p, .venue-card .train-station-note { font-size: .75rem; }
+  .train-gate-table th span { gap: 4px; }
+  .venue-card .train-update-note { font-size: .72rem; letter-spacing: -.025em; }
+}
+@container (min-width: 365px) {
+  .train-stations, .train-toggle, .train-route-title, .train-gate-table td strong { font-size: 1rem; }
+  .train-gate-table, .train-directions p { font-size: .9375rem; }
+  .train-gate-table td, .venue-card .train-station-note, .venue-card .train-update-note { font-size: .875rem; }
 }
 @media (min-width: 821px) {
   .section:has(.train-guide) { overflow: clip; }
